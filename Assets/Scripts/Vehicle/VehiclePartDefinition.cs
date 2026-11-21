@@ -1,0 +1,22 @@
+using UnityEngine;
+
+[CreateAssetMenu(
+    fileName = "NewVehiclePart",
+    menuName = "Build the Boss/Vehicle Part"
+)]
+public class VehiclePartDefinition : ScriptableObject
+{
+    [SerializeField] private string displayName;
+    [SerializeField] private VehiclePartType partType;
+
+    [Header("Attributes")]
+    [SerializeField, Min(0)] private int cost;
+    [SerializeField, Min(0.01f)] private float mass = 1f;
+    [SerializeField, Min(0)] private float healthBonus;
+
+    public string DisplayName => displayName;
+    public VehiclePartType PartType => partType;
+    public int Cost => cost;
+    public float Mass => mass;
+    public float HealthBonus => healthBonus;
+}

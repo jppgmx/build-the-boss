@@ -9,20 +9,20 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 
 ## 1. Estado atual
 
-| Etapa                                                      | Estado              | Evidência ou verificação necessária                                                               |
-| ---------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------- |
-| Setup do projeto Unity 2D                                  | Relatado            | Estrutura criada e cena no git status fornecido pelo líder; confirmar versões e commit.           |
-| Repositório privado, Git e LFS                             | Relatado            | Repositório identificado; orientação de SSH e LFS realizada. Confirmar acesso de cada integrante. |
-| Estrutura de diretórios                                    | Relatado            | Pastas com .gitkeep e arquivos .meta aparecem no histórico da conversa.                           |
-| Cena Arena e chão                                          | Relatado            | Cena Arena.unity e chão criados.                                                                  |
-| Plataformas e física da cabine                             | Validado pelo líder | Colisão corrigida ao adicionar Box Collider 2D à cabine; usuário confirmou funcionamento.         |
-| Movimento horizontal                                       | Orientado           | Aula 3 apresentou Input System e VehicleMovement; confirmar execução e commit.                    |
-| Prefabs e dados das peças                                  | Orientado           | Aula 4 apresentou dados e prefabs de cabine e estrutura; confirmar no repositório.                |
-| Composição dos atributos                                   | Orientado           | Aula 5 apresentou VehicleAssembly; confirmar resultados no Play Mode e commit.                    |
-| Documentação para a equipe                                 | Produzida           | GDD v0.1, guia SSH, guia Git; confirmar inclusão/compartilhamento dos documentos.                 |
-| Desenvolvimento em paralelo                                | Planejado           | Distribuição inicial proposta; validar atribuições e issues reais no quadro.                      |
-| Sistema de montagem em grade                               | Próximo             | Aula 6: representação e ocupação de células.                                                      |
-| Rodas, propulsores, armamento, herói, HUD e fluxo de telas | Pendente            | Implementação e testes ainda não confirmados.                                                     |
+| Etapa                                                      | Estado                  | Evidência ou verificação necessária                                                               |
+| ---------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------- |
+| Setup do projeto Unity 2D                                  | Confirmado parcialmente | Unity 6000.3.29f1 registrado em `ProjectSettings/ProjectVersion.txt`; executar e compilar no editor. |
+| Repositório privado, Git e LFS                             | Confirmado parcialmente | Repositório e histórico Git confirmados. SSH falhou em 21/11/2026; validar acesso dos integrantes. |
+| Estrutura de diretórios                                    | Confirmado              | Pastas e arquivos reais conferidos no repositório.                                                |
+| Cena Arena e chão                                          | Confirmado              | `Assets/Scenes/Arena.unity` existe no histórico e na working tree.                                |
+| Plataformas e física da cabine                             | Confirmado pelo líder   | Colisão corrigida e validada pelo líder em etapa anterior.                                        |
+| Movimento horizontal                                       | Implementado            | `VehicleMovement.cs` usa Input System e `FixedUpdate`; Play Mode ainda não registrado neste checkpoint. |
+| Prefabs e dados das peças                                  | Implementado            | Prefabs e assets de Cabine e Estrutura existem em `Assets/Prefabs/VehicleParts/` e `Assets/Data/VehicleParts/`. |
+| Composição dos atributos                                   | Implementado            | `VehicleAssembly.cs` calcula custo, massa e vida; confirmar resultado no Play Mode e commit.       |
+| Documentação para a equipe                                 | Produzida               | `AGENTS.md` e este registro integrados pela atualização da `main`.                              |
+| Desenvolvimento em paralelo                                | Planejado               | Distribuição proposta ainda depende de atribuições reais no quadro.                              |
+| Sistema de montagem em grade                               | Em implementação        | `VehicleGrid.cs` implementa grade, ocupação, orçamento e BFS; `VehicleGridSmokeTest.cs` cobre cenários básicos. |
+| Rodas, propulsores, armamento, herói, HUD e fluxo de telas | Pendente                | Implementação e testes ainda não confirmados.                                                     |
 
 Legenda: **Relatado** = informado na conversa, sem inspeção atual; **Validado pelo líder** = funcionamento explicitamente confirmado pelo usuário; **Orientado** = passos/código apresentados, requer confirmação; **Produzida** = documento criado; **Planejado/Próximo/Pendente** = trabalho por executar ou confirmar.
 
@@ -70,25 +70,26 @@ Conferir se existem e se os nomes e assinaturas correspondem ao repositório ant
 
 | Peça      | Custo | Massa | Vida máxima adicional |
 | --------- | ----: | ----: | --------------------: |
-| Cabine    |    20 |     2 |                   100 |
+| Cabine    |     0 |     2 |                   100 |
 | Estrutura |     5 |     1 |                    15 |
 
-Resultado esperado para cabine + dois blocos com esses valores: custo 30, massa 4 e vida máxima 130. A Console deve informar os totais e o Rigidbody2D deve assumir a massa 4.
+Resultado esperado para cabine + dois blocos com esses valores: custo 10, massa 4 e vida máxima 130. A Console deve informar os totais e o Rigidbody2D deve assumir a massa 4.
 
-**Divergência a resolver:** o GDD estabelece cabine gratuita (custo 0), mas o exemplo das aulas utiliza custo 20. Com a cabine gratuita e os mesmos blocos, o total de custo passa a 10, sem alterar massa e vida. Confirmar com o líder e alinhar o asset e testes antes de implementar a validação definitiva do orçamento. Não adotar ambas as regras simultaneamente.
+**Decisão confirmada no asset atual:** a cabine custa 0, com massa 2 e vida bônus 100. O bloco estrutural custa 5, com massa 1 e vida bônus 15. Assim, cabine mais dois blocos resulta em custo 10, massa 4 e vida máxima 130. Essa regra está alinhada ao GDD e deve ser preservada até nova decisão da equipe.
 
 ## 3. Próximo checkpoint — Construção em grade
 
 Objetivo: criar primeiro o modelo lógico de uma grade e validar ocupação de células, sem depender de interface visual definitiva.
 
-- [ ] Confirmar as implementações das aulas 3–5, seus prefabs, dados e commits.
-- [ ] Confirmar o custo da cabine e parâmetros de grade/orçamento.
-- [ ] Definir uma classe simples para representar a montagem e suas coordenadas inteiras.
-- [ ] Representar células ocupadas (ex.: `Dictionary<Vector2Int, ...>`).
-- [ ] Posicionar e remover uma peça sem sobrepor outra; calcular créditos consumidos/recuperados.
-- [ ] Validar limites, unicidade da cabine e conexão ortogonal de todos os módulos.
+- [x] Confirmar as implementações das aulas 3–5, seus prefabs, dados e commits.
+- [x] Confirmar o custo da cabine e parâmetros iniciais de grade/orçamento.
+- [x] Definir uma classe para representar a montagem e suas coordenadas inteiras.
+- [x] Representar células ocupadas com `Dictionary<Vector2Int, VehiclePartDefinition>`.
+- [x] Posicionar e remover peças, atualizando custo consumido ou recuperado.
+- [x] Validar limites, unicidade da cabine e conexão ortogonal por BFS.
 - [ ] Instanciar prefabs com coordenadas locais e orientação em múltiplos de 90 graus.
-- [ ] Testar montagem válida e inválida; registrar resultado e commit.
+- [ ] Executar o smoke test no Unity e revisar montagem válida e inválida.
+- [ ] Preparar commit e revisão da implementação em grade.
 
 Interface de oficina, seleção com mouse, catálogo e transição para arena devem ser desenvolvidos em checkpoints posteriores.
 
@@ -116,8 +117,8 @@ O líder pode iniciar a construção; o segundo programador pode desenvolver o h
 ## 5. Pendências e riscos
 
 - [ ] Verificar autorização para equipe de três integrantes (a especificação exige quatro a seis).
-- [ ] Confirmar a versão do Unity em ProjectSettings/ProjectVersion.txt.
-- [ ] Confirmar acesso SSH e Git LFS de todos os integrantes.
+- [x] Confirmar a versão do Unity em `ProjectSettings/ProjectVersion.txt`: 6000.3.29f1.
+- [ ] Confirmar acesso SSH e Git LFS de todos os integrantes. Em 21/11/2026, o SSH recebeu `Permission denied (publickey)`.
 - [ ] Conferir `.gitignore`, `.gitattributes` e a preservação dos arquivos .meta.
 - [ ] Confirmar branches, issues, PRs e commits reais; não inventar identificadores.
 - [ ] Alinhar os custos de cabine e os atributos de balanceamento.
@@ -140,6 +141,17 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Documentação de colaboração: guia Git e convenções de branches por tarefa.
 - Preparado o presente registro e as instruções permanentes de AGENTS.md.
 - Próxima ação: confirmar o estado real do projeto e iniciar o sistema de construção em grade.
+
+### 21/11/2026 — Atualização da grade e integração documental
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; PR ainda não criado.
+- Mudanças realizadas: atualização da branch a partir da `main` sem conflitos; integração de `AGENTS.md` e `Docs/PROGRESS.md`; implementação local em `VehicleGrid.cs` com grade 7 × 5, orçamento, ocupação, remoção e validação de conectividade por BFS; cenários iniciais em `VehicleGridSmokeTest.cs`.
+- Testes realmente executados: somente inspeção estática e simulação Git. Não houve compilação ou execução no Unity neste checkpoint.
+- Verificações que ainda faltam: executar os testes no Play Mode, confirmar assinatura e comportamento no editor, revisar os arquivos staged e executar o build após os commits.
+- Decisões e divergências resolvidas: versão Unity confirmada em 6000.3.29f1; cabine confirmada como gratuita, com custo 0 no asset atual.
+- Commit ou referência da integração (se houver): merge local `12565dd` da `main` em `feat/construcao-modular`; implementação da grade ainda não commitada.
+- Próximo passo / bloqueios: atualizar o registro, separar a feature dos ajustes de settings, revisar o diff, criar o commit da grade e publicar a branch.
 
 ### Modelo para novo checkpoint
 

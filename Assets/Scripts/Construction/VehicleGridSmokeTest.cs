@@ -12,25 +12,33 @@ public class VehicleGridSmokeTest : MonoBehaviour
     {
         var grid = new VehicleGrid(7, 5, 100, cabin);
 
-        TestPlacement(grid, new Vector2Int(2, 2));
-        TestPlacement(grid, new Vector2Int(4, 2));
+        grid.TryPlace(new Vector2Int(4, 2), structure, out _);
+        grid.TryPlace(new Vector2Int(5, 2), structure, out _);
+        grid.TryPlace(new Vector2Int(5, 3), structure, out _);
 
-        // Tentativa de ocupar uma célula preenchida
-        TestPlacement(grid, new Vector2Int(3, 2));
+        TestConnectivity(grid);
 
-        // Tentativa de construir fora da grade
-        TestPlacement(grid, new Vector2Int(8, 2));
+        // Remove a peça que conecta a estrutura à cabine.
+        grid.TryRemove(new Vector2Int(4, 2), out _);
 
-        Debug.Log($"Peças: {grid.PartCount}");
-        Debug.Log($"Custo: {grid.TotalCost}");
-        Debug.Log($"Saldo: {grid.RemainingBudget}");
+        TestConnectivity(grid);
 
-        TestRemove(grid, new Vector2Int(3, 2));
-        TestRemove(grid, new Vector2Int(2, 2));
+        // Restaura a conexão.
+        grid.TryPlace(new Vector2Int(4, 2), structure, out _);
 
-        Debug.Log($"Peças: {grid.PartCount}");
-        Debug.Log($"Custo: {grid.TotalCost}");
-        Debug.Log($"Saldo: {grid.RemainingBudget}");
+        TestConnectivity(grid);
+    }
+
+    private void TestConnectivity(VehicleGrid grid)
+    {
+        if (grid.TryValidateConnectivity(out var error))
+        {
+            Debug.Log("Montagem conectada.");
+        }
+        else
+        {
+            Debug.LogWarning(error);
+        }
     }
 
     private void TestPlacement(

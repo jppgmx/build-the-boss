@@ -5,6 +5,14 @@ using UnityEngine;
 
 public class VehicleGrid
 {
+    private static readonly Vector2Int[] Directions =
+    {
+        Vector2Int.right,
+        Vector2Int.left,
+        Vector2Int.up,
+        Vector2Int.down
+    };
+
     private readonly Dictionary<Vector2Int, VehiclePartDefinition>
         parts = new();
 
@@ -133,4 +141,46 @@ public class VehicleGrid
 
         return true;
     }
+
+    public bool TryValidateConnectivity(out string error)
+    {
+        error = string.Empty;
+
+        var visited = new HashSet<Vector2Int>();
+        var queue = new Queue<Vector2Int>();
+
+        visited.Add(CabinPosition);
+        queue.Enqueue(CabinPosition);
+
+        while (queue.Count > 0)
+        {
+            Vector2Int current = queue.Dequeue();
+
+            foreach (Vector2Int direction in Directions)
+            {
+                Vector2Int neighbor = current + direction;
+
+                if (!IsOccupied(neighbor))
+                    continue;
+
+                if (visited.Contains(neighbor))
+                    continue;
+
+                visited.Add(neighbor);
+                queue.Enqueue(neighbor);
+            }
+        }
+
+        if (visited.Count != parts.Count)
+        {
+            int disconnected = parts.Count - visited.Count;
+
+            error = $"Existem {disconnected} peças desconectadas.";
+
+            return false;
+        }
+
+        return true;
+    }
+
 }

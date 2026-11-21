@@ -639,6 +639,7 @@ GameObject:
   - component: {fileID: 1271593427}
   - component: {fileID: 1271593426}
   - component: {fileID: 1271593428}
+  - component: {fileID: 1271593429}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -703,6 +704,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VehicleMovement
   moveAction: {fileID: 377711457338104042, guid: 37e9e985b4a88f9449652b49c75982c8, type: 3}
   moveSpeed: 5
+--- !u!114 &1271593429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1271593425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83f144a0494478b458eb42a61945eb82, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VehicleAssembly
 --- !u!1 &1365656004
 GameObject:
   m_ObjectHideFlags: 0

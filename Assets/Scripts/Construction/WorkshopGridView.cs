@@ -98,6 +98,43 @@ public class WorkshopGridView : MonoBehaviour
         }
     }
 
+    public bool TryScreenToCell(
+        Camera camera,
+        Vector2 screenPosition,
+        VehicleGrid grid,
+        out Vector2Int position)
+    {
+        position = default;
+
+        Ray ray = camera.ScreenPointToRay(screenPosition);
+
+        Plane plane = new Plane(
+            cellsRoot.forward,
+            cellsRoot.position
+        );
+
+        if (!plane.Raycast(ray, out float distance))
+            return false;
+
+        Vector3 worldPosition = ray.GetPoint(distance);
+
+        Vector3 localPosition =
+            cellsRoot.InverseTransformPoint(worldPosition);
+
+        int x = Mathf.FloorToInt(
+            localPosition.x / cellSize + 0.5f
+        );
+
+        int y = Mathf.FloorToInt(
+            localPosition.y / cellSize + 0.5f
+        );
+
+        position = new Vector2Int(x, y)
+            + grid.CabinPosition;
+
+        return grid.IsInside(position);
+    }
+
     private VehiclePart FindPrefab(
         VehiclePartDefinition definition)
     {
@@ -118,4 +155,5 @@ public class WorkshopGridView : MonoBehaviour
             Destroy(child.gameObject);
         }
     }
+
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class WorkshopController : MonoBehaviour
 {
@@ -14,7 +15,28 @@ public class WorkshopController : MonoBehaviour
     [Header("View")]
     [SerializeField] private WorkshopGridView view;
 
+    [Header("Input")]
+    [SerializeField] private Camera workshopCamera;
+
+    [SerializeField] private InputActionReference pointAction;
+    [SerializeField] private InputActionReference placeAction;
+    [SerializeField] private InputActionReference removeAction;
+
     private VehicleGrid grid;
+
+    private void OnEnable()
+    {
+        pointAction.action.Enable();
+        placeAction.action.Enable();
+        removeAction.action.Enable();
+    }
+
+    private void OnDisable()
+    {
+        pointAction.action.Disable();
+        placeAction.action.Disable();
+        removeAction.action.Disable();
+    }
 
     private void Start()
     {
@@ -36,5 +58,58 @@ public class WorkshopController : MonoBehaviour
 
         view.DrawCells(grid);
         view.RefreshParts(grid);
+    }
+
+    private void Update()
+    {
+        if (grid == null)
+            return;
+
+        bool place = placeAction.action.WasPressedThisFrame();
+        bool remove = removeAction.action.WasPressedThisFrame();
+
+        if (!place && !remove)
+            return;
+
+        Vector2 mousePosition =
+            pointAction.action.ReadValue<Vector2>();
+
+        if (!view.TryScreenToCell(
+            workshopCamera,
+            mousePosition,
+            grid,
+            out Vector2Int position))
+            return;
+
+        if (place)
+            PlacePart(position);
+        else if (remove)
+            RemovePart(position);
+    }
+
+    private void PlacePart(Vector2Int position)
+    {
+        if (!grid.TryPlace(position, structure, out string error))
+        {
+            Debug.LogWarning(error);
+            return;
+        }
+
+        view.RefreshParts(grid);
+
+        Debug.Log($"Orçamento restante: {grid.RemainingBudget}");
+    }
+
+    private void RemovePart(Vector2Int position)
+    {
+        if (!grid.TryRemove(position, out string error))
+        {
+            Debug.LogWarning(error);
+            return;
+        }
+
+        view.RefreshParts(grid);
+
+        Debug.Log($"Orçamento restante: {grid.RemainingBudget}");
     }
 }

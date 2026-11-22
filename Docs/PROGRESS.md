@@ -22,7 +22,7 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Documentação para a equipe                                 | Produzida               | `AGENTS.md` e este registro integrados pela atualização da `main`.                              |
 | Desenvolvimento em paralelo                                | Planejado               | Distribuição proposta ainda depende de atribuições reais no quadro.                              |
 | Sistema de montagem em grade                               | Implementado na branch  | `VehicleGrid.cs` implementa grade, ocupação, orçamento e BFS; os commits `87415b7` e `957fb36` registram a lógica e a validação de conectividade. |
-| Oficina visual em grade                                    | Em implementação        | `Workshop.unity`, `WorkshopController.cs`, `WorkshopGridView.cs` e `GridCell.prefab` estão na working tree; instanciam células e peças provisórias e ainda não foram commitados. |
+| Oficina visual em grade                                    | Implementação pronta para commit | `Workshop.unity`, `WorkshopController.cs`, `WorkshopGridView.cs`, `GridCell.prefab` e `WorkshopControls.inputactions` permitem posicionar/remover peças provisórias com o mouse e atualizar a grade visual. |
 | Rodas, propulsores, armamento, herói, HUD e fluxo de telas | Pendente                | Implementação e testes ainda não confirmados.                                                     |
 
 Legenda: **Relatado** = informado na conversa, sem inspeção atual; **Validado pelo líder** = funcionamento explicitamente confirmado pelo usuário; **Orientado** = passos/código apresentados, requer confirmação; **Produzida** = documento criado; **Planejado/Próximo/Pendente** = trabalho por executar ou confirmar.
@@ -158,12 +158,12 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 
 - Responsável: Líder (jppgmx).
 - Issue / branch / PR (se houver): branch `feat/construcao-modular`; PR ainda não criado.
-- Mudanças realizadas: consolidação da grade 7 × 5 em `Assets/Scripts/Construction/VehicleGrid.cs`, incluindo cabine central, ocupação, orçamento, remoção e validação ortogonal por BFS; elaboração da cena `Assets/Scenes/Workshop.unity`; adição de `WorkshopController.cs`, `WorkshopGridView.cs` e `Assets/Prefabs/Construction/GridCell.prefab` para desenhar células e instanciar visualmente as peças provisórias.
+- Mudanças realizadas: consolidação da grade 7 × 5 em `Assets/Scripts/Construction/VehicleGrid.cs`, incluindo cabine central, ocupação, orçamento, remoção e validação ortogonal por BFS; elaboração da cena `Assets/Scenes/Workshop.unity`; adição de `WorkshopController.cs`, `WorkshopGridView.cs` e `Assets/Prefabs/Construction/GridCell.prefab`; implementação de entrada por mouse em `Assets/Input/WorkshopControls.inputactions` para posicionar e remover blocos provisórios e atualizar a grade visual.
 - Testes realmente executados: o build da solução pelo Visual Studio concluído com sucesso em 22/11/2026. O Test Explorer executou 0 testes e não encontrou testes registrados. Não houve execução registrada no Play Mode da oficina ou do smoke test.
-- Verificações que ainda faltam: abrir `Workshop.unity` no Unity e conferir referências serializadas, renderização da grade, prefabs das peças e smoke test; testar edição interativa e revisão por outro integrante.
-- Decisões e divergências resolvidas: mantida a cabine gratuita no centro da grade e o orçamento de 100 créditos; a oficina atual é uma primeira representação visual, não um sistema interativo completo.
-- Commit ou referência da integração (se houver): commits `87415b7` e `957fb36` registram a implementação e validação da grade; a oficina visual está apenas na working tree e ainda não foi commitada.
-- Próximo passo / bloqueios: separar e revisar as alterações locais da oficina, incluindo referências e metadados `.meta`; preparar commit específico e executar o smoke test no Unity.
+- Verificações que ainda faltam: abrir `Workshop.unity` no Unity e testar posicionamento, remoção, limites, orçamento e referências; executar o smoke test no Play Mode e revisar a implementação por outro integrante.
+- Decisões e divergências resolvidas: mantida a cabine gratuita no centro da grade e o orçamento de 100 créditos; rotação por interface ainda não foi implementada.
+- Commit ou referência da integração (se houver): commits `87415b7` e `957fb36` registram a implementação e validação da grade; interação da oficina pronta para staging e commit separado das alterações de settings.
+- Próximo passo / bloqueios: criar o commit da oficina, executar o Play Mode e publicar a branch após validar as referências da cena e do Input System.
 
 ### Modelo para novo checkpoint
 

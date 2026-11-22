@@ -1,0 +1,78 @@
+{
+    "version": 1,
+    "name": "WorkshopControls",
+    "maps": [
+        {
+            "name": "Workshop",
+            "id": "32a9bd25-e8b8-4541-a245-c8b58872b748",
+            "actions": [
+                {
+                    "name": "Point",
+                    "type": "Value",
+                    "id": "9ba4a027-36b2-4d44-8b7c-85db854700ce",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true,
+                    "priority": 0
+                },
+                {
+                    "name": "Place",
+                    "type": "Button",
+                    "id": "6b1f5469-2fc4-4d32-9701-452fb48d43c8",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Remove",
+                    "type": "Button",
+                    "id": "bdd12e1b-4238-4305-a824-a620b59cc242",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "abc08df9-a088-47f8-90ff-1cff0793e372",
+                    "path": "<Mouse>/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Point",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "22b48a39-8ea8-43cb-89ea-ce83aa2eb907",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Place",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "284f9e65-5219-41a9-a1fc-9e0cfee1f862",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Remove",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}

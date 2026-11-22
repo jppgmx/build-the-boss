@@ -13,10 +13,12 @@ public class VehiclePartDefinition : ScriptableObject
     [SerializeField, Min(0)] private int cost;
     [SerializeField, Min(0.01f)] private float mass = 1f;
     [SerializeField, Min(0)] private float healthBonus;
+    [SerializeField] private bool canRotate;
 
     public string DisplayName => displayName;
     public VehiclePartType PartType => partType;
     public int Cost => cost;
     public float Mass => mass;
     public float HealthBonus => healthBonus;
+    public bool CanRotate => canRotate;
 }

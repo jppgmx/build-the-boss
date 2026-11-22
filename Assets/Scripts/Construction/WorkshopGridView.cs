@@ -11,6 +11,10 @@ public class WorkshopGridView : MonoBehaviour
     [Header("Available Prefabs")]
     [SerializeField] private VehiclePart[] partPrefabs;
 
+    [Header("Placement Preview")]
+    [SerializeField] private SpriteRenderer previewRenderer;
+    [SerializeField] private GameObject previewDirection;
+
     public Vector3 CellToLocal(
         VehicleGrid grid,
         Vector2Int position)
@@ -87,6 +91,12 @@ public class WorkshopGridView : MonoBehaviour
                     Quaternion.identity
                 );
 
+                instance.transform.localRotation = Quaternion.Euler(
+                    0f,
+                    0f,
+                    grid.GetRotationSteps(position) * 90f
+                );
+
                 instance.transform.localScale *= cellSize * 0.85f;
 
                 foreach (Collider2D collider in
@@ -133,6 +143,33 @@ public class WorkshopGridView : MonoBehaviour
             + grid.CabinPosition;
 
         return grid.IsInside(position);
+    }
+
+    public void ShowPreview(
+        VehicleGrid grid,
+        Vector2Int position,
+        VehiclePartDefinition part,
+        int rotation,
+        bool valid)
+    {
+        previewRenderer.gameObject.SetActive(true);
+
+        previewRenderer.transform.localPosition =
+            CellToLocal(grid, position);
+
+        previewRenderer.transform.localRotation =
+            Quaternion.Euler(0f, 0f, rotation * 90f);
+
+        previewRenderer.color = valid
+            ? new Color(0.2f, 1f, 0.3f, 0.45f)
+            : new Color(1f, 0.2f, 0.2f, 0.45f);
+
+        previewDirection.SetActive(part.CanRotate);
+    }
+
+    public void HidePreview()
+    {
+        previewRenderer.gameObject.SetActive(false);
     }
 
     private VehiclePart FindPrefab(

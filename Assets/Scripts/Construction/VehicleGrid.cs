@@ -5,6 +5,40 @@ using UnityEngine;
 
 public class VehicleGrid
 {
+    private sealed class VehiclePartData
+    {
+        private VehiclePartDefinition definition;
+        private int rotation;
+
+        public VehiclePartData(VehiclePartDefinition definition)
+        {
+            this.definition = definition;
+            rotation = 0;
+        }
+
+        public VehiclePartDefinition Definition => definition;
+        public int Rotation => rotation;
+        public bool TryRotate(int rotation, out string error)
+        {
+            error = string.Empty;
+
+            if (definition == null)
+            {
+                error = "Peça inválida.";
+                return false;
+            }
+
+            if (!definition.CanRotate)
+            {
+                error = "Esta peça não pode ser rotacionada.";
+                return false;
+            }
+
+            this.rotation = rotation % 4;
+
+            return true;
+        }
+    }
     private static readonly Vector2Int[] Directions =
     {
         Vector2Int.right,
@@ -13,7 +47,7 @@ public class VehicleGrid
         Vector2Int.down
     };
 
-    private readonly Dictionary<Vector2Int, VehiclePartDefinition>
+    private readonly Dictionary<Vector2Int, VehiclePartData>
         parts = new();
 
     public int Width { get; }
@@ -51,7 +85,7 @@ public class VehicleGrid
             height / 2
         );
 
-        parts.Add(CabinPosition, cabin);
+        parts.Add(CabinPosition, new VehiclePartData(cabin));
         TotalCost = cabin.Cost;
     }
 
@@ -68,20 +102,11 @@ public class VehicleGrid
         return parts.ContainsKey(position);
     }
 
-    public bool TryGetPart(
-        Vector2Int position,
-        out VehiclePartDefinition part)
-    {
-        return parts.TryGetValue(position, out part);
-    }
-
-    public bool TryPlace(
+    public bool CanPlace(
         Vector2Int position,
         VehiclePartDefinition part,
         out string error)
     {
-        error = string.Empty;
-
         if (part == null)
         {
             error = "Peça inválida.";
@@ -90,7 +115,7 @@ public class VehicleGrid
 
         if (part.PartType == VehiclePartType.Cabin)
         {
-            error = "A máquina já possui uma cabine.";
+            error = "A cabine já está posicionada.";
             return false;
         }
 
@@ -112,7 +137,40 @@ public class VehicleGrid
             return false;
         }
 
-        parts.Add(position, part);
+        error = string.Empty;
+        return true;
+    }
+
+    public bool TryGetPart(
+        Vector2Int position,
+        out VehiclePartDefinition part)
+    {
+        bool result = parts.TryGetValue(position, out var partData);
+        part = result ? partData.Definition : null;
+        return result;
+    }
+
+    public bool TryPlace(
+    Vector2Int position,
+    VehiclePartDefinition part,
+    out string error)
+    {
+        return TryPlace(position, part, 0, out error);
+    }
+
+    public bool TryPlace(
+        Vector2Int position,
+        VehiclePartDefinition part,
+        int rotation,
+        out string error)
+    {
+        if (!CanPlace(position, part, out error))
+            return false;
+
+        parts.Add(position, new VehiclePartData(part));
+        if(part.CanRotate)
+            parts[position].TryRotate(rotation, out error);
+
         TotalCost += part.Cost;
 
         return true;
@@ -130,14 +188,14 @@ public class VehicleGrid
             return false;
         }
 
-        if (!parts.TryGetValue(position, out var part))
+        if (!parts.TryGetValue(position, out var partData))
         {
             error = "Célula vazia.";
             return false;
         }
 
         parts.Remove(position);
-        TotalCost -= part.Cost;
+        TotalCost -= partData.Definition.Cost;
 
         return true;
     }
@@ -182,5 +240,13 @@ public class VehicleGrid
 
         return true;
     }
+
+    public int GetRotationSteps(Vector2Int position)
+    {
+        return parts.TryGetValue(position, out var partData)
+            ? partData.Rotation
+            : 0;
+    }
+
 
 }

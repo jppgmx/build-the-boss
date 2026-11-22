@@ -17,3 +17,4 @@ MonoBehaviour:
   cost: 30
   mass: 1
   healthBonus: 25
+  canRotate: 1

@@ -31,17 +31,20 @@ public class WorkshopController : MonoBehaviour
     [SerializeField] private InputActionReference pointAction;
     [SerializeField] private InputActionReference placeAction;
     [SerializeField] private InputActionReference removeAction;
+    [SerializeField] private InputActionReference rotateAction;
 
     private readonly List<RaycastResult> uiResults =
         new List<RaycastResult>();
     private VehicleGrid grid;
     private VehiclePartDefinition selectedPart;
+    private int selectedRotation;
 
     private void OnEnable()
     {
         pointAction.action.Enable();
         placeAction.action.Enable();
         removeAction.action.Enable();
+        rotateAction.action.Enable();
     }
 
     private void OnDisable()
@@ -49,6 +52,7 @@ public class WorkshopController : MonoBehaviour
         pointAction.action.Disable();
         placeAction.action.Disable();
         removeAction.action.Disable();
+        rotateAction.action.Disable();
     }
 
     private void Start()
@@ -79,29 +83,51 @@ public class WorkshopController : MonoBehaviour
         if (grid == null)
             return;
 
-        bool place = placeAction.action.WasPressedThisFrame();
-        bool remove = removeAction.action.WasPressedThisFrame();
-
-        if (!place && !remove)
-            return;
+        if (rotateAction.action.WasPressedThisFrame())
+            RotateSelected();
 
         Vector2 mousePosition =
             pointAction.action.ReadValue<Vector2>();
 
-        if (IsPointerOverUI(mousePosition))
+        if (IsPointerOverUI(mousePosition) ||
+            !view.TryScreenToCell(
+                workshopCamera,
+                mousePosition,
+                grid,
+                out Vector2Int position))
+        {
+            view.HidePreview();
             return;
+        }
 
-        if (!view.TryScreenToCell(
-            workshopCamera,
-            mousePosition,
-            grid,
-            out Vector2Int position))
-            return;
+        bool place = placeAction.action.WasPressedThisFrame();
+
+        bool remove = removeAction.action.WasPressedThisFrame();
 
         if (place)
             PlacePart(position);
         else if (remove)
             RemovePart(position);
+
+        if (selectedPart == null)
+        {
+            view.HidePreview();
+            return;
+        }
+
+        bool valid = grid.CanPlace(
+            position,
+            selectedPart,
+            out _
+        );
+
+        view.ShowPreview(
+            grid,
+            position,
+            selectedPart,
+            selectedRotation,
+            valid
+        );
     }
 
     public void SelectPart(VehiclePartDefinition part)
@@ -110,15 +136,32 @@ public class WorkshopController : MonoBehaviour
             return;
 
         selectedPart = part;
+        selectedRotation = 0;
 
         RefreshUI();
     }
+
+    private void RotateSelected()
+    {
+        if (selectedPart == null || !selectedPart.CanRotate)
+            return;
+
+        selectedRotation = (selectedRotation + 1) % 4;
+
+        statusText.text =
+            $"Rotação: {selectedRotation * 90}°";
+    }
+
     private void PlacePart(Vector2Int position)
     {
         if (selectedPart == null)
             return;
 
-        if (!grid.TryPlace(position, selectedPart, out string error))
+        if (!grid.TryPlace(
+            position,
+            selectedPart,
+            selectedRotation,
+            out string error))
         {
             statusText.text = error;
             return;

@@ -23,6 +23,7 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Desenvolvimento em paralelo                                | Planejado               | Distribuição proposta ainda depende de atribuições reais no quadro.                              |
 | Sistema de montagem em grade                               | Implementado na branch  | `VehicleGrid.cs` implementa grade, ocupação, orçamento e BFS; os commits `87415b7` e `957fb36` registram a lógica e a validação de conectividade. |
 | Oficina visual em grade                                    | Implementada na working tree | `Workshop.unity`, `WorkshopController.cs`, `WorkshopGridView.cs`, `GridCell.prefab` e `WorkshopControls.inputactions` permitem selecionar, posicionar, remover e rotacionar peças; a interface apresenta catálogo, créditos, peça selecionada, status e preview. |
+| Integração oficina/arena                                   | Implementada localmente | `BattleSession` preserva a grade entre cenas e `ArenaVehicleBuilder` instancia a montagem na Arena; `StartBattle` valida conectividade antes da transição. |
 | Rodas, propulsores, armamento, herói, HUD e fluxo de telas | Pendente                | Implementação e testes ainda não confirmados.                                                     |
 
 Legenda: **Relatado** = informado na conversa, sem inspeção atual; **Validado pelo líder** = funcionamento explicitamente confirmado pelo usuário; **Orientado** = passos/código apresentados, requer confirmação; **Produzida** = documento criado; **Planejado/Próximo/Pendente** = trabalho por executar ou confirmar.
@@ -91,6 +92,7 @@ Objetivo: criar primeiro o modelo lógico de uma grade e validar ocupação de c
 - [x] Adicionar seleção de peças e interação de posicionamento/remoção por interface.
 - [x] Adicionar rotação de peças orientáveis em múltiplos de 90 graus e preview visual.
 - [ ] Executar o smoke test no Unity e revisar montagem válida e inválida.
+- [ ] Testar a transição Oficina → Arena e a reconstrução visual da montagem.
 - [ ] Preparar revisão da implementação da oficina e publicar a branch.
 
 Interface de oficina, seleção com mouse, catálogo e transição para arena devem ser desenvolvidos em checkpoints posteriores.
@@ -176,6 +178,17 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Decisões e divergências resolvidas: a oficina oferece seleção, edição básica e rotação em múltiplos de 90 graus para peças marcadas como rotacionáveis. O posicionamento mostra preview verde ou vermelho e mantém a orientação ao instanciar a peça. Os custos e atributos dos novos módulos continuam provisórios e dependem de balanceamento.
 - Commit ou referência da integração (se houver): a implementação está preparada para o commit `feat(workshop): implementar catálogo de peças e interface da oficina`.
 - Próximo passo / bloqueios: revisar o staging integral, executar o Play Mode da oficina e publicar a branch após validar as referências da cena e do Input System.
+
+### 22/11/2026 — Integração oficina e arena
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; PR ainda não criado.
+- Mudanças realizadas: `BattleSession.cs` passou a preservar a grade de montagem entre cenas; `WorkshopController.StartBattle()` valida a conectividade e carrega `Arena`; `ArenaVehicleBuilder.cs` remove a montagem provisória da Arena e instancia os módulos da grade com posição e orientação; `Workshop.unity` recebeu o botão que chama `StartBattle`; `Arena.unity` recebeu o componente `ArenaVehicleBuilder`; `EditorBuildSettings.asset` inclui Oficina e Arena no build.
+- Testes realmente executados: o build da solução pelo Visual Studio foi concluído com sucesso em 22/11/2026. Não há testes registrados no Test Explorer e não houve execução no Play Mode deste fluxo.
+- Verificações que ainda faltam: executar a Oficina no Play Mode, validar montagem conectada/desconectada, iniciar a Arena pelo botão, confirmar a reconstrução das peças e verificar persistência da posição e da orientação.
+- Decisões e divergências resolvidas: o fluxo atual impede a batalha apenas com validação de conectividade por BFS; não foi confirmado emparelhamento do fluxo com combate completo ou retorno à oficina.
+- Commit ou referência da integração (se houver): implementação ainda não commitada na working tree.
+- Próximo passo / bloqueios: testar a integração no Unity, revisar o diff e registrar o commit quando a equipe validar o fluxo.
 
 ### Modelo para novo checkpoint
 

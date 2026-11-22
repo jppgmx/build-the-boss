@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class WorkshopController : MonoBehaviour
@@ -57,24 +58,33 @@ public class WorkshopController : MonoBehaviour
 
     private void Start()
     {
-        grid = new VehicleGrid(
-            width,
-            height,
-            budget,
-            cabin
-        );
+        grid = BattleSession.Grid;
 
-        // Montagem provisória para teste visual.
-        grid.TryPlace(
-            new Vector2Int(2, 2), structure, out _
-        );
+        if (grid == null)
+        {
+            grid = new VehicleGrid(
+                width,
+                height,
+                budget,
+                cabin
+            );
 
-        grid.TryPlace(
-            new Vector2Int(4, 2), structure, out _
-        );
+            grid.TryPlace(
+                new Vector2Int(2, 2),
+                structure,
+                out _
+            );
+
+            grid.TryPlace(
+                new Vector2Int(4, 2),
+                structure,
+                out _
+            );
+        }
 
         view.DrawCells(grid);
         view.RefreshParts(grid);
+
         SelectPart(structure);
     }
 
@@ -139,6 +149,19 @@ public class WorkshopController : MonoBehaviour
         selectedRotation = 0;
 
         RefreshUI();
+    }
+
+    public void StartBattle()
+    {
+        if (!grid.TryValidateConnectivity(out string error))
+        {
+            statusText.text = error;
+            return;
+        }
+
+        BattleSession.SetGrid(grid);
+
+        SceneManager.LoadScene("Arena");
     }
 
     private void RotateSelected()

@@ -640,6 +640,7 @@ GameObject:
   - component: {fileID: 1271593426}
   - component: {fileID: 1271593428}
   - component: {fileID: 1271593429}
+  - component: {fileID: 1271593430}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -716,6 +717,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83f144a0494478b458eb42a61945eb82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VehicleAssembly
+--- !u!114 &1271593430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1271593425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c9d631fc39404e49b2d3a7e9f4ed20f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArenaVehicleBuilder
+  componentsRoot: {fileID: 1201945428}
+  partPrefabs:
+  - {fileID: 7578760442258333250, guid: 2b60a2364f7b13b40aa5781b11f0fc7b, type: 3}
+  - {fileID: 6304950563764820891, guid: 9dac7fc8263c1a5429b58492599fc633, type: 3}
+  - {fileID: 3956827316837224812, guid: 4b1e342400a3fa549aca5c458403ccf1, type: 3}
+  - {fileID: 1071385722653327633, guid: 65de46d809e66014fa13c23850c9bab4, type: 3}
+  - {fileID: 6118181725265141262, guid: d733ea651650cf440a041a4c8de9d46d, type: 3}
+  - {fileID: 7504825367678469467, guid: 0d5d9915e32d0cc4fb960263960173e3, type: 3}
+  - {fileID: 3071843363747426933, guid: 8d7470c9e37bc0d43887e7f6242e8fab, type: 3}
+  - {fileID: 339403271790748367, guid: 83b41c058fb07c74b879ada2360244f7, type: 3}
+  cellSize: 1
 --- !u!1 &1365656004
 GameObject:
   m_ObjectHideFlags: 0

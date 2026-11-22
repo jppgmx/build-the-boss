@@ -1,5 +1,9 @@
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class WorkshopController : MonoBehaviour
 {
@@ -18,11 +22,20 @@ public class WorkshopController : MonoBehaviour
     [Header("Input")]
     [SerializeField] private Camera workshopCamera;
 
+    [Header("Interface")]
+    [SerializeField] private TMP_Text budgetText;
+    [SerializeField] private TMP_Text selectedPartText;
+    [SerializeField] private TMP_Text statusText;
+    [SerializeField] private GraphicRaycaster uiRaycaster;
+
     [SerializeField] private InputActionReference pointAction;
     [SerializeField] private InputActionReference placeAction;
     [SerializeField] private InputActionReference removeAction;
 
+    private readonly List<RaycastResult> uiResults =
+        new List<RaycastResult>();
     private VehicleGrid grid;
+    private VehiclePartDefinition selectedPart;
 
     private void OnEnable()
     {
@@ -58,6 +71,7 @@ public class WorkshopController : MonoBehaviour
 
         view.DrawCells(grid);
         view.RefreshParts(grid);
+        SelectPart(structure);
     }
 
     private void Update()
@@ -74,6 +88,9 @@ public class WorkshopController : MonoBehaviour
         Vector2 mousePosition =
             pointAction.action.ReadValue<Vector2>();
 
+        if (IsPointerOverUI(mousePosition))
+            return;
+
         if (!view.TryScreenToCell(
             workshopCamera,
             mousePosition,
@@ -87,29 +104,71 @@ public class WorkshopController : MonoBehaviour
             RemovePart(position);
     }
 
+    public void SelectPart(VehiclePartDefinition part)
+    {
+        if (part == null)
+            return;
+
+        selectedPart = part;
+
+        RefreshUI();
+    }
     private void PlacePart(Vector2Int position)
     {
-        if (!grid.TryPlace(position, structure, out string error))
+        if (selectedPart == null)
+            return;
+
+        if (!grid.TryPlace(position, selectedPart, out string error))
         {
-            Debug.LogWarning(error);
+            statusText.text = error;
             return;
         }
 
         view.RefreshParts(grid);
+        RefreshUI();
 
-        Debug.Log($"Orçamento restante: {grid.RemainingBudget}");
+        statusText.text = "Peça posicionada.";
     }
 
     private void RemovePart(Vector2Int position)
     {
         if (!grid.TryRemove(position, out string error))
         {
-            Debug.LogWarning(error);
+            statusText.text = error;
             return;
         }
 
         view.RefreshParts(grid);
+        RefreshUI();
 
-        Debug.Log($"Orçamento restante: {grid.RemainingBudget}");
+        statusText.text = "Peça removida.";
+    }
+
+    private void RefreshUI()
+    {
+        budgetText.text =
+            $"Créditos: {grid.RemainingBudget} / {grid.Budget}";
+
+        selectedPartText.text = selectedPart != null
+            ? $"Selecionado: {selectedPart.DisplayName}"
+            : "Nenhuma peça selecionada";
+    }
+
+    private bool IsPointerOverUI(Vector2 screenPosition)
+    {
+        if (EventSystem.current == null || uiRaycaster == null)
+            return false;
+
+        PointerEventData pointer = new PointerEventData(
+            EventSystem.current
+        );
+
+        pointer.position = screenPosition;
+
+        uiResults.Clear();
+
+        uiRaycaster.Raycast(pointer, uiResults);
+
+        return uiResults.Count > 0;
     }
 }

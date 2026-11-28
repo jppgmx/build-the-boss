@@ -10,8 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 4654208734632498838}
   - component: {fileID: 4750975065324191471}
-  - component: {fileID: 656571745998898645}
+  - component: {fileID: 3751899474431819525}
   - component: {fileID: 1071385722653327633}
+  - component: {fileID: 1404542971778343178}
   m_Layer: 0
   m_Name: Wheel
   m_TagString: Untagged
@@ -93,8 +94,8 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!61 &656571745998898645
-BoxCollider2D:
+--- !u!58 &3751899474431819525
+CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -128,17 +129,7 @@ BoxCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
-    newSize: {x: 1, y: 1}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
-  m_EdgeRadius: 0
+  m_Radius: 0.45
 --- !u!114 &1071385722653327633
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -152,3 +143,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VehiclePart
   definition: {fileID: 11400000, guid: 9230518195f6a504b8fbfa45c4445b36, type: 2}
+--- !u!114 &1404542971778343178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4917077017699791076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dd416c65fe3a4a49b34527624924dbe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'

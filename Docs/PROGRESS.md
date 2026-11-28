@@ -16,7 +16,7 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Estrutura de diretórios                                    | Confirmado              | Pastas e arquivos reais conferidos no repositório.                                                |
 | Cena Arena e chão                                          | Confirmado              | `Assets/Scenes/Arena.unity` existe no histórico e na working tree.                                |
 | Plataformas e física da cabine                             | Confirmado pelo líder   | Colisão corrigida e validada pelo líder em etapa anterior.                                        |
-| Movimento horizontal                                       | Implementado            | `VehicleMovement.cs` usa Input System e `FixedUpdate`; Play Mode ainda não registrado neste checkpoint. |
+| Locomoção por rodas e propulsores                         | Implementada localmente | `VehicleLocomotion.cs` lê Move/Thrust e aplica forças em `FixedUpdate`; módulos verificam contato com a layer Ground. Play Mode ainda não validado. |
 | Prefabs e dados das peças                                  | Implementado            | Prefabs e assets de Cabine e Estrutura existem em `Assets/Prefabs/VehicleParts/` e `Assets/Data/VehicleParts/`. |
 | Composição dos atributos                                   | Implementado            | `VehicleAssembly.cs` calcula custo, massa e vida; confirmar resultado no Play Mode e commit.       |
 | Documentação para a equipe                                 | Produzida               | `AGENTS.md` e este registro integrados pela atualização da `main`.                              |
@@ -24,7 +24,7 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Sistema de montagem em grade                               | Implementado na branch  | `VehicleGrid.cs` implementa grade, ocupação, orçamento e BFS; os commits `87415b7` e `957fb36` registram a lógica e a validação de conectividade. |
 | Oficina visual em grade                                    | Implementada na working tree | `Workshop.unity`, `WorkshopController.cs`, `WorkshopGridView.cs`, `GridCell.prefab` e `WorkshopControls.inputactions` permitem selecionar, posicionar, remover e rotacionar peças; a interface apresenta catálogo, créditos, peça selecionada, status e preview. |
 | Integração oficina/arena                                   | Implementada localmente | `BattleSession` preserva a grade entre cenas e `ArenaVehicleBuilder` instancia a montagem na Arena; `StartBattle` valida conectividade antes da transição. |
-| Rodas, propulsores, armamento, herói, HUD e fluxo de telas | Pendente                | Implementação e testes ainda não confirmados.                                                     |
+| Armamento, herói, HUD e fluxo de resultado                 | Pendente                | Implementação e testes ainda não confirmados.                                                     |
 
 Legenda: **Relatado** = informado na conversa, sem inspeção atual; **Validado pelo líder** = funcionamento explicitamente confirmado pelo usuário; **Orientado** = passos/código apresentados, requer confirmação; **Produzida** = documento criado; **Planejado/Próximo/Pendente** = trabalho por executar ou confirmar.
 
@@ -66,7 +66,7 @@ Conferir se existem e se os nomes e assinaturas correspondem ao repositório ant
 | `Assets/Prefabs/VehicleParts/Cabin.prefab`        | Cabine reutilizável.                                                                                                                         |
 | `Assets/Prefabs/VehicleParts/Structure.prefab`    | Bloco estrutural reutilizável.                                                                                                               |
 
-`VehicleMovement` foi apresentado com `Rigidbody2D.linearVelocity` (Unity 6), preservando o eixo Y. Se a versão do projeto não for Unity 6, verificar a API compatível. O deslocamento ainda não depende da existência de rodas.
+A implementação atual de `VehicleLocomotion` usa `Rigidbody2D.linearVelocity` (Unity 6), aplica força horizontal somente quando rodas estão em contato com as layers configuradas e aplica força dos propulsores enquanto Thrust está ativo. A cena Arena congela a rotação Z do corpo rígido; locomoção, colisões e estabilidade ainda precisam ser avaliadas no Play Mode.
 
 ### Valores experimentais usados nas aulas
 
@@ -79,9 +79,9 @@ Resultado esperado para cabine + dois blocos com esses valores: custo 10, massa 
 
 **Decisão confirmada no asset atual:** a cabine custa 0, com massa 2 e vida bônus 100. O bloco estrutural custa 5, com massa 1 e vida bônus 15. Assim, cabine mais dois blocos resulta em custo 10, massa 4 e vida máxima 130. Essa regra está alinhada ao GDD e deve ser preservada até nova decisão da equipe.
 
-## 3. Próximo checkpoint — Construção em grade
+## 3. Checkpoint de construção e locomoção
 
-Objetivo: criar primeiro o modelo lógico de uma grade e validar ocupação de células, sem depender de interface visual definitiva.
+Objetivo: manter a montagem em grade e a oficina integradas à Arena e validar no Unity o movimento dependente de rodas e propulsores.
 
 - [x] Confirmar as implementações das aulas 3–5, seus prefabs, dados e commits.
 - [x] Confirmar o custo da cabine e parâmetros iniciais de grade/orçamento.
@@ -93,9 +93,9 @@ Objetivo: criar primeiro o modelo lógico de uma grade e validar ocupação de c
 - [x] Adicionar rotação de peças orientáveis em múltiplos de 90 graus e preview visual.
 - [ ] Executar o smoke test no Unity e revisar montagem válida e inválida.
 - [ ] Testar a transição Oficina → Arena e a reconstrução visual da montagem.
-- [ ] Preparar revisão da implementação da oficina e publicar a branch.
-
-Interface de oficina, seleção com mouse, catálogo e transição para arena devem ser desenvolvidos em checkpoints posteriores.
+- [x] Implementar leitura de Move/Thrust e forças de rodas/propulsores em `FixedUpdate`.
+- [ ] Testar no Play Mode a interação das rodas com o chão, a força dos propulsores, o limite de velocidade e a estabilidade física.
+- [ ] Revisar alterações da oficina e locomoção e publicar a branch.
 
 ## 4. Backlog inicial do MVP
 
@@ -189,6 +189,17 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Decisões e divergências resolvidas: o fluxo atual impede a batalha apenas com validação de conectividade por BFS; não foi confirmado emparelhamento do fluxo com combate completo ou retorno à oficina.
 - Commit ou referência da integração (se houver): implementação ainda não commitada na working tree.
 - Próximo passo / bloqueios: testar a integração no Unity, revisar o diff e registrar o commit quando a equipe validar o fluxo.
+
+### 28/11/2026 — Locomoção por rodas e propulsores
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; sem issue ou PR identificados.
+- Mudanças realizadas: adicionados `WheelModule.cs`, `ThrusterModule.cs` e `VehicleLocomotion.cs`; roda aplica força horizontal apenas quando seu collider toca layers configuradas, propulsores aplicam força na direção local enquanto Thrust está pressionado; `GameControls.inputactions` ganhou ação Thrust vinculada à barra de espaço; prefabs de roda/propulsor receberam os módulos e a roda passou a usar `CircleCollider2D`; `Arena.unity` recebeu `VehicleLocomotion`, layer Ground para solo/plataformas e rotação Z congelada no Rigidbody2D; a implementação anterior `VehicleMovement` foi desativada nessa cena.
+- Testes realmente executados: build da solução concluído com sucesso no Visual Studio; Test Explorer não encontrou testes. Não houve execução registrada no Play Mode.
+- Verificações que ainda faltam: testar no Unity a detecção de contato, movimento terrestre, força/torque dos propulsores, limite de velocidade e compatibilidade da máquina com diferentes montagens; conferir efeitos dos ajustes URP listados no status.
+- Decisões e divergências resolvidas: locomoção depende da presença e contato das rodas; propulsão usa a orientação dos módulos e a entrada Thrust; a Arena mantém a rotação Z congelada nesta etapa.
+- Commit ou referência da integração (se houver): mudanças ainda não commitadas.
+- Próximo passo / bloqueios: executar Play Mode, revisar os arquivos staged e confirmar se os ajustes de URP fazem parte desta alteração.
 
 ### Modelo para novo checkpoint
 

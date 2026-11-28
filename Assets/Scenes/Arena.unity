@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 178292362}
   - component: {fileID: 178292364}
   - component: {fileID: 178292363}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Platform01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -330,7 +330,7 @@ GameObject:
   - component: {fileID: 1187039657}
   - component: {fileID: 1187039659}
   - component: {fileID: 1187039658}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Platform02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -641,6 +641,7 @@ GameObject:
   - component: {fileID: 1271593428}
   - component: {fileID: 1271593429}
   - component: {fileID: 1271593430}
+  - component: {fileID: 1271593431}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -674,7 +675,7 @@ Rigidbody2D:
   m_Interpolate: 0
   m_SleepingMode: 1
   m_CollisionDetection: 1
-  m_Constraints: 0
+  m_Constraints: 4
 --- !u!4 &1271593427
 Transform:
   m_ObjectHideFlags: 0
@@ -698,7 +699,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1271593425}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5556fcc08ba5f15459a33630aa190334, type: 3}
   m_Name: 
@@ -740,6 +741,24 @@ MonoBehaviour:
   - {fileID: 3071843363747426933, guid: 8d7470c9e37bc0d43887e7f6242e8fab, type: 3}
   - {fileID: 339403271790748367, guid: 83b41c058fb07c74b879ada2360244f7, type: 3}
   cellSize: 1
+--- !u!114 &1271593431
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1271593425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b80e625e8f48f814e99aba2c6296c837, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  moveAction: {fileID: 377711457338104042, guid: 37e9e985b4a88f9449652b49c75982c8, type: 3}
+  thrustAction: {fileID: -6890340083308407711, guid: 37e9e985b4a88f9449652b49c75982c8, type: 3}
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  maxWheelSpeed: 6
 --- !u!1 &1365656004
 GameObject:
   m_ObjectHideFlags: 0
@@ -789,7 +808,7 @@ GameObject:
   - component: {fileID: 1709901220}
   - component: {fileID: 1709901222}
   - component: {fileID: 1709901221}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Ground
   m_TagString: Untagged
   m_Icon: {fileID: 0}

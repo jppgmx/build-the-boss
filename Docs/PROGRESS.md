@@ -24,7 +24,8 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Sistema de montagem em grade                               | Implementado na branch  | `VehicleGrid.cs` implementa grade, ocupação, orçamento e BFS; os commits `87415b7` e `957fb36` registram a lógica e a validação de conectividade. |
 | Oficina visual em grade                                    | Implementada na working tree | `Workshop.unity`, `WorkshopController.cs`, `WorkshopGridView.cs`, `GridCell.prefab` e `WorkshopControls.inputactions` permitem selecionar, posicionar, remover e rotacionar peças; a interface apresenta catálogo, créditos, peça selecionada, status e preview. |
 | Integração oficina/arena                                   | Implementada localmente | `BattleSession` preserva a grade entre cenas e `ArenaVehicleBuilder` instancia a montagem na Arena; `StartBattle` valida conectividade antes da transição. |
-| Armamento, herói, HUD e fluxo de resultado                 | Pendente                | Implementação e testes ainda não confirmados.                                                     |
+| Vida, HUD e resultado da partida                           | Implementação parcial   | `Health`, `IDamageable` e `ArenaMatchController` controlam vida, barras, vitória/derrota e retorno à oficina; falta integrar dano das armas e validar no Play Mode. |
+| Armamento, IA do herói e pausa                             | Pendente                | Ataques reais, máquina de estados e pausa ainda não confirmados.                                  |
 
 Legenda: **Relatado** = informado na conversa, sem inspeção atual; **Validado pelo líder** = funcionamento explicitamente confirmado pelo usuário; **Orientado** = passos/código apresentados, requer confirmação; **Produzida** = documento criado; **Planejado/Próximo/Pendente** = trabalho por executar ou confirmar.
 
@@ -127,7 +128,9 @@ O líder pode iniciar a construção; o segundo programador pode desenvolver o h
 - [ ] Confirmar branches, issues, PRs e commits reais; não inventar identificadores.
 - [ ] Alinhar os custos de cabine e os atributos de balanceamento.
 - [ ] Implementar limites laterais da arena, evitando que a máquina saia indefinidamente.
-- [ ] Separar vida atual de vida máxima e testar transições de combate.
+- [x] Separar vida atual e máxima em `Health` e configurar a vida do jogador a partir da montagem.
+- [ ] Integrar armas ao contrato `IDamageable` e testar dano real no combate.
+- [ ] Testar vitória, derrota, HUD e retorno à oficina no Play Mode.
 - [ ] Definir a persistência do remapeamento de controles e a transferência da montagem entre cenas.
 - [ ] Verificar se recursos externos possuem licenças e créditos registrados.
 - [ ] **Prioridade baixa — adiado:** investigar o veículo preso na quina quando uma roda perde parcialmente contato, embora outra ainda esteja apoiada; analisar geometria dos colliders e aplicação/distribuição das forças de tração.
@@ -202,6 +205,17 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Decisões e divergências resolvidas: locomoção depende da presença e contato das rodas; propulsão usa a orientação dos módulos e a entrada Thrust; a Arena mantém a rotação Z congelada nesta etapa. O comportamento de travamento permanece sem investigação ou correção.
 - Commit ou referência da integração (se houver): mudanças ainda não commitadas.
 - Próximo passo / bloqueios: executar Play Mode para validar a locomoção; manter a investigação do travamento da roda como tarefa futura de baixa prioridade e confirmar se os ajustes de URP fazem parte desta alteração.
+
+### 28/11/2026 — Vida, HUD e resultado da partida
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; sem issue ou PR identificados.
+- Mudanças realizadas: adicionados `IDamageable.cs` e `Health.cs` com vida máxima/atual, eventos de atualização e morte e recebimento de dano; `ArenaMatchController.cs` define a vida do jogador a partir de `VehicleAssembly`, atualiza barras, apresenta resultado, pausa o tempo ao terminar e permite retornar à oficina; a cena `Arena.unity` recebeu HUD, painel de resultado, botão de retorno, Health para jogador/herói e referências do controlador.
+- Testes realmente executados: build da solução concluído com sucesso no Visual Studio. Não houve execução registrada no Play Mode; os métodos de dano de teste são contextuais de Editor e não substituem teste integrado.
+- Verificações que ainda faltam: conferir as referências no Unity; testar atualização das barras, morte de cada combatente, resultado, pausa após encerramento e retorno à oficina; ligar as armas ao contrato `IDamageable` e testar o fluxo com dano de combate real.
+- Decisões e divergências resolvidas: vida atual e máxima são separadas; vida do jogador deriva da montagem e vida do herói inicia pelo valor configurado; o contrato de dano é independente de armas concretas. Ainda não há integração observada que aplique dano de armas.
+- Commit ou referência da integração (se houver): alterações ainda não commitadas na worktree.
+- Próximo passo / bloqueios: executar Play Mode, integrar o dano das armas e revisar a cena e o fluxo de resultado.
 
 ### Modelo para novo checkpoint
 

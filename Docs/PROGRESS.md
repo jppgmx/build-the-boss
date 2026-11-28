@@ -16,7 +16,7 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Estrutura de diretórios                                    | Confirmado              | Pastas e arquivos reais conferidos no repositório.                                                |
 | Cena Arena e chão                                          | Confirmado              | `Assets/Scenes/Arena.unity` existe no histórico e na working tree.                                |
 | Plataformas e física da cabine                             | Confirmado pelo líder   | Colisão corrigida e validada pelo líder em etapa anterior.                                        |
-| Locomoção por rodas e propulsores                         | Implementada localmente | `VehicleLocomotion.cs` lê Move/Thrust e aplica forças em `FixedUpdate`; módulos verificam contato com a layer Ground. Play Mode ainda não validado. |
+| Locomoção por rodas e propulsores                         | Implementada localmente | `VehicleLocomotion.cs` lê Move/Thrust e aplica forças em `FixedUpdate`; módulos verificam contato com a layer Ground. Há relato de travamento ocasional na quina quando uma roda perde contato parcialmente; investigar depois, prioridade baixa. |
 | Prefabs e dados das peças                                  | Implementado            | Prefabs e assets de Cabine e Estrutura existem em `Assets/Prefabs/VehicleParts/` e `Assets/Data/VehicleParts/`. |
 | Composição dos atributos                                   | Implementado            | `VehicleAssembly.cs` calcula custo, massa e vida; confirmar resultado no Play Mode e commit.       |
 | Documentação para a equipe                                 | Produzida               | `AGENTS.md` e este registro integrados pela atualização da `main`.                              |
@@ -130,6 +130,7 @@ O líder pode iniciar a construção; o segundo programador pode desenvolver o h
 - [ ] Separar vida atual de vida máxima e testar transições de combate.
 - [ ] Definir a persistência do remapeamento de controles e a transferência da montagem entre cenas.
 - [ ] Verificar se recursos externos possuem licenças e créditos registrados.
+- [ ] **Prioridade baixa — adiado:** investigar o veículo preso na quina quando uma roda perde parcialmente contato, embora outra ainda esteja apoiada; analisar geometria dos colliders e aplicação/distribuição das forças de tração.
 
 ### Marcos acadêmicos registrados no GDD
 
@@ -197,9 +198,10 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Mudanças realizadas: adicionados `WheelModule.cs`, `ThrusterModule.cs` e `VehicleLocomotion.cs`; roda aplica força horizontal apenas quando seu collider toca layers configuradas, propulsores aplicam força na direção local enquanto Thrust está pressionado; `GameControls.inputactions` ganhou ação Thrust vinculada à barra de espaço; prefabs de roda/propulsor receberam os módulos e a roda passou a usar `CircleCollider2D`; `Arena.unity` recebeu `VehicleLocomotion`, layer Ground para solo/plataformas e rotação Z congelada no Rigidbody2D; a implementação anterior `VehicleMovement` foi desativada nessa cena.
 - Testes realmente executados: build da solução concluído com sucesso no Visual Studio; Test Explorer não encontrou testes. Não houve execução registrada no Play Mode.
 - Verificações que ainda faltam: testar no Unity a detecção de contato, movimento terrestre, força/torque dos propulsores, limite de velocidade e compatibilidade da máquina com diferentes montagens; conferir efeitos dos ajustes URP listados no status.
-- Decisões e divergências resolvidas: locomoção depende da presença e contato das rodas; propulsão usa a orientação dos módulos e a entrada Thrust; a Arena mantém a rotação Z congelada nesta etapa.
+- Observação relatada: quando uma roda perde parcialmente contato com a plataforma, a máquina pode prender-se na quina apesar de outra roda continuar apoiada. Investigar posteriormente a geometria dos colliders e a aplicação das forças de tração; prioridade baixa, adiado.
+- Decisões e divergências resolvidas: locomoção depende da presença e contato das rodas; propulsão usa a orientação dos módulos e a entrada Thrust; a Arena mantém a rotação Z congelada nesta etapa. O comportamento de travamento permanece sem investigação ou correção.
 - Commit ou referência da integração (se houver): mudanças ainda não commitadas.
-- Próximo passo / bloqueios: executar Play Mode, revisar os arquivos staged e confirmar se os ajustes de URP fazem parte desta alteração.
+- Próximo passo / bloqueios: executar Play Mode para validar a locomoção; manter a investigação do travamento da roda como tarefa futura de baixa prioridade e confirmar se os ajustes de URP fazem parte desta alteração.
 
 ### Modelo para novo checkpoint
 

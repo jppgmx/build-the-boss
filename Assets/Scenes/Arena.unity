@@ -162,7 +162,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 577a83f511dda2c4b9166a993689b36d, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -362,7 +362,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 577a83f511dda2c4b9166a993689b36d, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -662,8 +662,8 @@ Rigidbody2D:
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
   m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
+  m_LinearDamping: 0.1
+  m_AngularDamping: 0.8
   m_GravityScale: 1
   m_Material: {fileID: 0}
   m_IncludeLayers:
@@ -759,6 +759,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   maxWheelSpeed: 6
+  brakeForcePerWheel: 75
+  stopThreshold: 0.05
 --- !u!1 &1365656004
 GameObject:
   m_ObjectHideFlags: 0
@@ -840,7 +842,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 577a83f511dda2c4b9166a993689b36d, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0

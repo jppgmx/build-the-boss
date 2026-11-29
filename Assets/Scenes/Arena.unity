@@ -1332,6 +1332,7 @@ GameObject:
   - component: {fileID: 613444944}
   - component: {fileID: 613444943}
   - component: {fileID: 613444942}
+  - component: {fileID: 613444945}
   m_Layer: 0
   m_Name: Hero
   m_TagString: Untagged
@@ -1426,6 +1427,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &613444945
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 613444941}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1, y: 1}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1, y: 1}
+  m_EdgeRadius: 0
 --- !u!1001 &736440221
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2210,6 +2257,7 @@ GameObject:
   - component: {fileID: 1271593430}
   - component: {fileID: 1271593431}
   - component: {fileID: 1271593432}
+  - component: {fileID: 1271593433}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2342,6 +2390,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   initialMaxHealth: 100
+--- !u!114 &1271593433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1271593425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53ba937ab76622c49ba06381c4ab23a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VehicleWeaponController
+  aimAction: {fileID: 3693540039245647343, guid: 37e9e985b4a88f9449652b49c75982c8, type: 3}
+  fireAction: {fileID: 8235466081153891518, guid: 37e9e985b4a88f9449652b49c75982c8, type: 3}
+  battleCamera: {fileID: 1256655024}
 --- !u!1 &1365656004
 GameObject:
   m_ObjectHideFlags: 0

@@ -25,7 +25,8 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Oficina visual em grade                                    | Implementada na working tree | `Workshop.unity`, `WorkshopController.cs`, `WorkshopGridView.cs`, `GridCell.prefab` e `WorkshopControls.inputactions` permitem selecionar, posicionar, remover e rotacionar peças; a interface apresenta catálogo, créditos, peça selecionada, status e preview. |
 | Integração oficina/arena                                   | Implementada localmente | `BattleSession` preserva a grade entre cenas e `ArenaVehicleBuilder` instancia a montagem na Arena; `StartBattle` valida conectividade antes da transição. |
 | Vida, HUD e resultado da partida                           | Implementação parcial   | `Health`, `IDamageable` e `ArenaMatchController` controlam vida, barras, vitória/derrota e retorno à oficina; falta integrar dano das armas e validar no Play Mode. |
-| Armamento, IA do herói e pausa                             | Pendente                | Ataques reais, máquina de estados e pausa ainda não confirmados.                                  |
+| Armamento do jogador                                       | Implementação parcial   | Canhão com mira pelo mouse, cadência, projétil e dano está conectado ao `Health`; metralhadora, laser e grupos de armas ainda pendentes. Play Mode não validado. |
+| IA do herói e pausa                                        | Pendente                | Máquina de estados/ataques do herói e pausa ainda não confirmados.                                |
 
 Legenda: **Relatado** = informado na conversa, sem inspeção atual; **Validado pelo líder** = funcionamento explicitamente confirmado pelo usuário; **Orientado** = passos/código apresentados, requer confirmação; **Produzida** = documento criado; **Planejado/Próximo/Pendente** = trabalho por executar ou confirmar.
 
@@ -129,8 +130,9 @@ O líder pode iniciar a construção; o segundo programador pode desenvolver o h
 - [ ] Alinhar os custos de cabine e os atributos de balanceamento.
 - [ ] Implementar limites laterais da arena, evitando que a máquina saia indefinidamente.
 - [x] Separar vida atual e máxima em `Health` e configurar a vida do jogador a partir da montagem.
-- [ ] Integrar armas ao contrato `IDamageable` e testar dano real no combate.
-- [ ] Testar vitória, derrota, HUD e retorno à oficina no Play Mode.
+- [x] Integrar o canhão e o projétil ao sistema `Health` para aplicar dano.
+- [ ] Implementar metralhadora, laser e ativação de grupos de armas.
+- [ ] Testar disparo, colisão, dano, vitória, derrota, HUD e retorno à oficina no Play Mode.
 - [ ] Definir a persistência do remapeamento de controles e a transferência da montagem entre cenas.
 - [ ] Verificar se recursos externos possuem licenças e créditos registrados.
 - [ ] **Prioridade baixa — adiado:** investigar o veículo preso na quina quando uma roda perde parcialmente contato, embora outra ainda esteja apoiada; analisar geometria dos colliders e aplicação/distribuição das forças de tração.
@@ -216,6 +218,17 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Decisões e divergências resolvidas: vida atual e máxima são separadas; vida do jogador deriva da montagem e vida do herói inicia pelo valor configurado; o contrato de dano é independente de armas concretas. Ainda não há integração observada que aplique dano de armas.
 - Commit ou referência da integração (se houver): alterações ainda não commitadas na worktree.
 - Próximo passo / bloqueios: executar Play Mode, integrar o dano das armas e revisar a cena e o fluxo de resultado.
+
+### 29/11/2026 — Protótipo de canhão e dano por projétil
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch não reconfirmada neste checkpoint; sem issue ou PR identificados.
+- Mudanças realizadas: adicionados `CannonWeapon.cs` para mirar em direção ao mouse e disparar com cadência configurável; `CannonProjectile.cs` aplica velocidade, ignora colliders do proprietário, causa dano a `Health` em colisão e expira após tempo configurado; `VehicleWeaponController.cs` obtém os canhões instanciados pelo construtor da Arena, atualiza a mira e aciona disparo; `GameControls.inputactions` ganhou Aim/Fire vinculados à posição e botão esquerdo do mouse; o prefab de Canhão ganhou pivô, cano, muzzle e configuração do projétil; a Arena recebeu o controlador e collider no herói; foi adicionado `Assets/Prefabs/Combat/CannonProjectile.prefab`.
+- Testes realmente executados: build da solução concluído com sucesso no Visual Studio. Não houve execução registrada no Play Mode nem testes automatizados.
+- Verificações que ainda faltam: conferir referências do prefab e da cena no Unity; testar mira, cadência, colisões, filtro do proprietário, dano ao herói, morte/resultado e comportamento quando o jogador morre; verificar casos de contato entre projétil e colliders sem `Health`.
+- Decisões e divergências resolvidas: o protótipo aplica dano diretamente ao componente `Health`, e o controlador coleta canhões presentes na montagem construída na Arena; somente o canhão está conectado, sem evidência de metralhadora, laser ou grupos de armas.
+- Commit ou referência da integração (se houver): alterações ainda na working tree, sem commit confirmado.
+- Próximo passo / bloqueios: validar o canhão no Play Mode, completar as demais armas/grupos e revisar o fluxo de combate integrado.
 
 ### Modelo para novo checkpoint
 

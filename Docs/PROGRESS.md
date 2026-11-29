@@ -26,7 +26,8 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Integração oficina/arena                                   | Implementada localmente | `BattleSession` preserva a grade entre cenas e `ArenaVehicleBuilder` instancia a montagem na Arena; `StartBattle` valida conectividade antes da transição. |
 | Vida, HUD e resultado da partida                           | Implementação parcial   | `Health`, `IDamageable` e `ArenaMatchController` controlam vida, barras, vitória/derrota e retorno à oficina; falta integrar dano das armas e validar no Play Mode. |
 | Armamento do jogador                                       | Implementação parcial   | Canhão com mira pelo mouse, cadência, projétil e dano está conectado ao `Health`; metralhadora, laser e grupos de armas ainda pendentes. Play Mode não validado. |
-| IA do herói e pausa                                        | Pendente                | Máquina de estados/ataques do herói e pausa ainda não confirmados.                                |
+| IA e ataque do herói                                       | Implementação parcial   | `HeroController` movimenta, mira e dispara em estados de movimento/ataque/recuperação; projétil causa dano a `Health`. Play Mode ainda não validado. |
+| Pausa                                                       | Pendente                | Pausar e retomar a partida ainda não implementados/confirmados.                                   |
 
 Legenda: **Relatado** = informado na conversa, sem inspeção atual; **Validado pelo líder** = funcionamento explicitamente confirmado pelo usuário; **Orientado** = passos/código apresentados, requer confirmação; **Produzida** = documento criado; **Planejado/Próximo/Pendente** = trabalho por executar ou confirmar.
 
@@ -132,7 +133,9 @@ O líder pode iniciar a construção; o segundo programador pode desenvolver o h
 - [x] Separar vida atual e máxima em `Health` e configurar a vida do jogador a partir da montagem.
 - [x] Integrar o canhão e o projétil ao sistema `Health` para aplicar dano.
 - [ ] Implementar metralhadora, laser e ativação de grupos de armas.
+- [x] Adicionar ao herói estados de movimento, ataque e recuperação com disparo de projétil de energia.
 - [ ] Testar disparo, colisão, dano, vitória, derrota, HUD e retorno à oficina no Play Mode.
+- [ ] Implementar e testar pausa/retomada da partida.
 - [ ] Definir a persistência do remapeamento de controles e a transferência da montagem entre cenas.
 - [ ] Verificar se recursos externos possuem licenças e créditos registrados.
 - [ ] **Prioridade baixa — adiado:** investigar o veículo preso na quina quando uma roda perde parcialmente contato, embora outra ainda esteja apoiada; analisar geometria dos colliders e aplicação/distribuição das forças de tração.
@@ -229,6 +232,17 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Decisões e divergências resolvidas: o protótipo aplica dano diretamente ao componente `Health`, e o controlador coleta canhões presentes na montagem construída na Arena; somente o canhão está conectado, sem evidência de metralhadora, laser ou grupos de armas.
 - Commit ou referência da integração (se houver): alterações ainda na working tree, sem commit confirmado.
 - Próximo passo / bloqueios: validar o canhão no Play Mode, completar as demais armas/grupos e revisar o fluxo de combate integrado.
+
+### 29/11/2026 — IA inicial e ataque do herói
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; sem issue ou PR identificados.
+- Mudanças realizadas: adicionado `HeroController.cs` com estados de movimento, ataque e recuperação, aproximação/manutenção de distância horizontal, voo com altura configurável, mira no jogador e disparo temporizado; adicionado `HeroEnergyProjectile.cs`, que ignora os colliders do proprietário, move-se sem gravidade e aplica dano a `Health` em colisão; criado o prefab `HeroEnergyProjectile.prefab`; `Arena.unity` recebeu `Rigidbody2D` cinemático, pivô de mira, muzzle e controlador do herói, com vida configurada em 500 e referências serializadas.
+- Testes realmente executados: build da solução concluído com sucesso no Visual Studio. Não houve execução registrada no Play Mode nem testes automatizados.
+- Verificações que ainda faltam: conferir as referências no Unity; testar movimento e limites do herói, tempos/feedback dos estados, mira, disparo, colisão e dano ao veículo; validar interação com fim de partida, vitória/derrota e retorno à oficina.
+- Decisões e divergências resolvidas: o herói usa movimento cinemático e alterna movimento, ataque e recuperação; a vida inicial configurada na cena é 500; o ataque atual é um projétil de energia. A implementação não comprova ainda pausa, nem os demais tipos de ataque previstos.
+- Commit ou referência da integração (se houver): mudanças ainda não commitadas na worktree.
+- Próximo passo / bloqueios: executar Play Mode com a montagem do jogador e validar o fluxo de combate integrado; corrigir referências ou comportamento conforme os resultados.
 
 ### Modelo para novo checkpoint
 

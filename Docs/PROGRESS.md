@@ -27,7 +27,7 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Vida, HUD e resultado da partida                           | Implementação parcial   | `Health` emite evento de dano; barras exibem flash visual, e `ArenaMatchController` mantém vida, resultado e retorno à oficina. Play Mode pendente; referências de áudio estão vazias na cena. |
 | Armamento do jogador                                       | Implementação parcial   | Canhão com mira pelo mouse, cadência, projétil e dano está conectado ao `Health`; metralhadora, laser e grupos de armas ainda pendentes. Play Mode não validado. |
 | IA e ataque do herói                                       | Implementação parcial   | `HeroController` movimenta, mira e dispara em estados de movimento/ataque/recuperação; indicador visual sinaliza o estado de ataque. Play Mode ainda não validado. |
-| Pausa                                                       | Pendente                | Pausar e retomar a partida ainda não implementados/confirmados.                                   |
+| Pausa                                                       | Implementada localmente | `BattlePauseController` alterna pausa/retomada por Escape e oferece continuar ou voltar à oficina; a tela de resultado prevalece. Play Mode pendente. |
 
 Legenda: **Relatado** = informado na conversa, sem inspeção atual; **Validado pelo líder** = funcionamento explicitamente confirmado pelo usuário; **Orientado** = passos/código apresentados, requer confirmação; **Produzida** = documento criado; **Planejado/Próximo/Pendente** = trabalho por executar ou confirmar.
 
@@ -254,6 +254,17 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Decisões e divergências resolvidas: o feedback visual é dirigido pelo evento de dano e a indicação do herói acompanha o estado Attack; os recursos de áudio são opcionais no código, mas não configurados nesta cena.
 - Commit ou referência da integração (se houver): alterações ainda não commitadas na worktree.
 - Próximo passo / bloqueios: executar Play Mode para validar a resposta visual e configurar/testar áudio quando os clips apropriados estiverem disponíveis.
+
+### 05/12/2026 — Pausa da partida e perfil Windows
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; sem issue ou PR identificados.
+- Mudanças realizadas: adicionado `BattlePauseController.cs`, que alterna pausa e retomada, restaura `Time.timeScale` ao sair para a oficina e impede abrir a pausa durante o resultado; `GameControls.inputactions` ganhou ação Pause ligada a Escape; `Arena.unity` recebeu overlay com botões de continuar e sair para a oficina e integração do controlador com o resultado; `ArenaMatchController` fecha o overlay de pausa antes de apresentar o resultado. Também foi criado o perfil de build Windows `Assets/Settings/Build Profiles/BTB-Windows.asset`, e `ProjectSettings.asset` recebeu identificação do produto Build the Boss, janela redimensionável de 1280 × 720 e modo de tela janela sem bordas.
+- Testes realmente executados: build da solução concluído com sucesso no Visual Studio. Não houve execução registrada no Play Mode nem build Windows produzido/testado.
+- Verificações que ainda faltam: testar Escape, continuar, sair para oficina, interação entre pausa e resultado e restauração de `Time.timeScale`; revisar perfil Windows e gerar/testar o build de entrega.
+- Decisões e divergências resolvidas: resultado da partida tem prioridade sobre o overlay de pausa; sair da batalha restaura o tempo antes da troca de cena. O perfil configura Windows, mas a produção e validação do executável ainda não foram confirmadas.
+- Commit ou referência da integração (se houver): alterações ainda não commitadas na worktree.
+- Próximo passo / bloqueios: validar o fluxo de pausa no Play Mode e testar o perfil/build Windows antes da entrega.
 
 ### Modelo para novo checkpoint
 

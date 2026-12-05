@@ -9,6 +9,9 @@ using UnityEngine.UI;
 
 public class ArenaMatchController : MonoBehaviour
 {
+    [SerializeField]
+    private BattlePauseController pauseController;
+
     [Header("Combatants")]
     [SerializeField] private Health playerHealth;
     [SerializeField] private Health heroHealth;
@@ -93,6 +96,11 @@ public class ArenaMatchController : MonoBehaviour
     {
         if (finished)
             return;
+
+        if (pauseController != null)
+        {
+            pauseController.CloseForResult();
+        }
 
         finished = true;
 

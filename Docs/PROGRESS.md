@@ -9,20 +9,25 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 
 ## 1. Estado atual
 
-| Etapa                                                      | Estado              | Evidência ou verificação necessária                                                               |
-| ---------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------- |
-| Setup do projeto Unity 2D                                  | Relatado            | Estrutura criada e cena no git status fornecido pelo líder; confirmar versões e commit.           |
-| Repositório privado, Git e LFS                             | Relatado            | Repositório identificado; orientação de SSH e LFS realizada. Confirmar acesso de cada integrante. |
-| Estrutura de diretórios                                    | Relatado            | Pastas com .gitkeep e arquivos .meta aparecem no histórico da conversa.                           |
-| Cena Arena e chão                                          | Relatado            | Cena Arena.unity e chão criados.                                                                  |
-| Plataformas e física da cabine                             | Validado pelo líder | Colisão corrigida ao adicionar Box Collider 2D à cabine; usuário confirmou funcionamento.         |
-| Movimento horizontal                                       | Orientado           | Aula 3 apresentou Input System e VehicleMovement; confirmar execução e commit.                    |
-| Prefabs e dados das peças                                  | Orientado           | Aula 4 apresentou dados e prefabs de cabine e estrutura; confirmar no repositório.                |
-| Composição dos atributos                                   | Orientado           | Aula 5 apresentou VehicleAssembly; confirmar resultados no Play Mode e commit.                    |
-| Documentação para a equipe                                 | Produzida           | GDD v0.1, guia SSH, guia Git; confirmar inclusão/compartilhamento dos documentos.                 |
-| Desenvolvimento em paralelo                                | Planejado           | Distribuição inicial proposta; validar atribuições e issues reais no quadro.                      |
-| Sistema de montagem em grade                               | Próximo             | Aula 6: representação e ocupação de células.                                                      |
-| Rodas, propulsores, armamento, herói, HUD e fluxo de telas | Pendente            | Implementação e testes ainda não confirmados.                                                     |
+| Etapa                                                      | Estado                  | Evidência ou verificação necessária                                                               |
+| ---------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------- |
+| Setup do projeto Unity 2D                                  | Confirmado parcialmente | Unity 6000.3.29f1 registrado em `ProjectSettings/ProjectVersion.txt`; executar e compilar no editor. |
+| Repositório privado, Git e LFS                             | Confirmado parcialmente | Repositório e histórico Git confirmados. SSH falhou em 21/11/2026; validar acesso dos integrantes. |
+| Estrutura de diretórios                                    | Confirmado              | Pastas e arquivos reais conferidos no repositório.                                                |
+| Cena Arena e chão                                          | Confirmado              | `Assets/Scenes/Arena.unity` existe no histórico e na working tree.                                |
+| Plataformas e física da cabine                             | Confirmado pelo líder   | Colisão corrigida e validada pelo líder em etapa anterior.                                        |
+| Locomoção por rodas e propulsores                         | Implementada localmente | `VehicleLocomotion.cs` lê Move/Thrust e aplica forças em `FixedUpdate`; módulos verificam contato com a layer Ground. Há relato de travamento ocasional na quina quando uma roda perde contato parcialmente; investigar depois, prioridade baixa. |
+| Prefabs e dados das peças                                  | Implementado            | Prefabs e assets de Cabine e Estrutura existem em `Assets/Prefabs/VehicleParts/` e `Assets/Data/VehicleParts/`. |
+| Composição dos atributos                                   | Implementado            | `VehicleAssembly.cs` calcula custo, massa e vida; confirmar resultado no Play Mode e commit.       |
+| Documentação para a equipe                                 | Produzida               | `AGENTS.md` e este registro integrados pela atualização da `main`.                              |
+| Desenvolvimento em paralelo                                | Planejado               | Distribuição proposta ainda depende de atribuições reais no quadro.                              |
+| Sistema de montagem em grade                               | Implementado na branch  | `VehicleGrid.cs` implementa grade, ocupação, orçamento e BFS; os commits `87415b7` e `957fb36` registram a lógica e a validação de conectividade. |
+| Oficina visual em grade                                    | Implementada na working tree | `Workshop.unity`, `WorkshopController.cs`, `WorkshopGridView.cs`, `GridCell.prefab` e `WorkshopControls.inputactions` permitem selecionar, posicionar, remover e rotacionar peças; a interface apresenta catálogo, créditos, peça selecionada, status e preview. |
+| Integração oficina/arena                                   | Implementada localmente | `BattleSession` preserva a grade entre cenas e `ArenaVehicleBuilder` instancia a montagem na Arena; `StartBattle` valida conectividade antes da transição. |
+| Vida, HUD e resultado da partida                           | Implementação parcial   | `Health` emite evento de dano; barras exibem flash visual, e `ArenaMatchController` mantém vida, resultado e retorno à oficina. Play Mode pendente; referências de áudio estão vazias na cena. |
+| Armamento do jogador                                       | Implementação parcial   | Canhão com mira pelo mouse, cadência, projétil e dano está conectado ao `Health`; metralhadora, laser e grupos de armas ainda pendentes. Play Mode não validado. |
+| IA e ataque do herói                                       | Implementação parcial   | `HeroController` movimenta, mira e dispara em estados de movimento/ataque/recuperação; indicador visual sinaliza o estado de ataque. Play Mode ainda não validado. |
+| Pausa                                                       | Pendente                | Pausar e retomar a partida ainda não implementados/confirmados.                                   |
 
 Legenda: **Relatado** = informado na conversa, sem inspeção atual; **Validado pelo líder** = funcionamento explicitamente confirmado pelo usuário; **Orientado** = passos/código apresentados, requer confirmação; **Produzida** = documento criado; **Planejado/Próximo/Pendente** = trabalho por executar ou confirmar.
 
@@ -64,33 +69,36 @@ Conferir se existem e se os nomes e assinaturas correspondem ao repositório ant
 | `Assets/Prefabs/VehicleParts/Cabin.prefab`        | Cabine reutilizável.                                                                                                                         |
 | `Assets/Prefabs/VehicleParts/Structure.prefab`    | Bloco estrutural reutilizável.                                                                                                               |
 
-`VehicleMovement` foi apresentado com `Rigidbody2D.linearVelocity` (Unity 6), preservando o eixo Y. Se a versão do projeto não for Unity 6, verificar a API compatível. O deslocamento ainda não depende da existência de rodas.
+A implementação atual de `VehicleLocomotion` usa `Rigidbody2D.linearVelocity` (Unity 6), aplica força horizontal somente quando rodas estão em contato com as layers configuradas e aplica força dos propulsores enquanto Thrust está ativo. A cena Arena congela a rotação Z do corpo rígido; locomoção, colisões e estabilidade ainda precisam ser avaliadas no Play Mode.
 
 ### Valores experimentais usados nas aulas
 
 | Peça      | Custo | Massa | Vida máxima adicional |
 | --------- | ----: | ----: | --------------------: |
-| Cabine    |    20 |     2 |                   100 |
+| Cabine    |     0 |     2 |                   100 |
 | Estrutura |     5 |     1 |                    15 |
 
-Resultado esperado para cabine + dois blocos com esses valores: custo 30, massa 4 e vida máxima 130. A Console deve informar os totais e o Rigidbody2D deve assumir a massa 4.
+Resultado esperado para cabine + dois blocos com esses valores: custo 10, massa 4 e vida máxima 130. A Console deve informar os totais e o Rigidbody2D deve assumir a massa 4.
 
-**Divergência a resolver:** o GDD estabelece cabine gratuita (custo 0), mas o exemplo das aulas utiliza custo 20. Com a cabine gratuita e os mesmos blocos, o total de custo passa a 10, sem alterar massa e vida. Confirmar com o líder e alinhar o asset e testes antes de implementar a validação definitiva do orçamento. Não adotar ambas as regras simultaneamente.
+**Decisão confirmada no asset atual:** a cabine custa 0, com massa 2 e vida bônus 100. O bloco estrutural custa 5, com massa 1 e vida bônus 15. Assim, cabine mais dois blocos resulta em custo 10, massa 4 e vida máxima 130. Essa regra está alinhada ao GDD e deve ser preservada até nova decisão da equipe.
 
-## 3. Próximo checkpoint — Construção em grade
+## 3. Checkpoint de construção e locomoção
 
-Objetivo: criar primeiro o modelo lógico de uma grade e validar ocupação de células, sem depender de interface visual definitiva.
+Objetivo: manter a montagem em grade e a oficina integradas à Arena e validar no Unity o movimento dependente de rodas e propulsores.
 
-- [ ] Confirmar as implementações das aulas 3–5, seus prefabs, dados e commits.
-- [ ] Confirmar o custo da cabine e parâmetros de grade/orçamento.
-- [ ] Definir uma classe simples para representar a montagem e suas coordenadas inteiras.
-- [ ] Representar células ocupadas (ex.: `Dictionary<Vector2Int, ...>`).
-- [ ] Posicionar e remover uma peça sem sobrepor outra; calcular créditos consumidos/recuperados.
-- [ ] Validar limites, unicidade da cabine e conexão ortogonal de todos os módulos.
-- [ ] Instanciar prefabs com coordenadas locais e orientação em múltiplos de 90 graus.
-- [ ] Testar montagem válida e inválida; registrar resultado e commit.
-
-Interface de oficina, seleção com mouse, catálogo e transição para arena devem ser desenvolvidos em checkpoints posteriores.
+- [x] Confirmar as implementações das aulas 3–5, seus prefabs, dados e commits.
+- [x] Confirmar o custo da cabine e parâmetros iniciais de grade/orçamento.
+- [x] Definir uma classe para representar a montagem e suas coordenadas inteiras.
+- [x] Representar células ocupadas com `Dictionary<Vector2Int, VehiclePartDefinition>`.
+- [x] Posicionar e remover peças, atualizando custo consumido ou recuperado.
+- [x] Validar limites, unicidade da cabine e conexão ortogonal por BFS.
+- [x] Adicionar seleção de peças e interação de posicionamento/remoção por interface.
+- [x] Adicionar rotação de peças orientáveis em múltiplos de 90 graus e preview visual.
+- [ ] Executar o smoke test no Unity e revisar montagem válida e inválida.
+- [ ] Testar a transição Oficina → Arena e a reconstrução visual da montagem.
+- [x] Implementar leitura de Move/Thrust e forças de rodas/propulsores em `FixedUpdate`.
+- [ ] Testar no Play Mode a interação das rodas com o chão, a força dos propulsores, o limite de velocidade e a estabilidade física.
+- [ ] Revisar alterações da oficina e locomoção e publicar a branch.
 
 ## 4. Backlog inicial do MVP
 
@@ -116,15 +124,21 @@ O líder pode iniciar a construção; o segundo programador pode desenvolver o h
 ## 5. Pendências e riscos
 
 - [ ] Verificar autorização para equipe de três integrantes (a especificação exige quatro a seis).
-- [ ] Confirmar a versão do Unity em ProjectSettings/ProjectVersion.txt.
-- [ ] Confirmar acesso SSH e Git LFS de todos os integrantes.
+- [x] Confirmar a versão do Unity em `ProjectSettings/ProjectVersion.txt`: 6000.3.29f1.
+- [ ] Confirmar acesso SSH e Git LFS de todos os integrantes. Em 21/11/2026, o SSH recebeu `Permission denied (publickey)`.
 - [ ] Conferir `.gitignore`, `.gitattributes` e a preservação dos arquivos .meta.
 - [ ] Confirmar branches, issues, PRs e commits reais; não inventar identificadores.
 - [ ] Alinhar os custos de cabine e os atributos de balanceamento.
 - [ ] Implementar limites laterais da arena, evitando que a máquina saia indefinidamente.
-- [ ] Separar vida atual de vida máxima e testar transições de combate.
+- [x] Separar vida atual e máxima em `Health` e configurar a vida do jogador a partir da montagem.
+- [x] Integrar o canhão e o projétil ao sistema `Health` para aplicar dano.
+- [ ] Implementar metralhadora, laser e ativação de grupos de armas.
+- [x] Adicionar ao herói estados de movimento, ataque e recuperação com disparo de projétil de energia.
+- [ ] Testar disparo, colisão, dano, vitória, derrota, HUD e retorno à oficina no Play Mode.
+- [ ] Implementar e testar pausa/retomada da partida.
 - [ ] Definir a persistência do remapeamento de controles e a transferência da montagem entre cenas.
 - [ ] Verificar se recursos externos possuem licenças e créditos registrados.
+- [ ] **Prioridade baixa — adiado:** investigar o veículo preso na quina quando uma roda perde parcialmente contato, embora outra ainda esteja apoiada; analisar geometria dos colliders e aplicação/distribuição das forças de tração.
 
 ### Marcos acadêmicos registrados no GDD
 
@@ -140,6 +154,106 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Documentação de colaboração: guia Git e convenções de branches por tarefa.
 - Preparado o presente registro e as instruções permanentes de AGENTS.md.
 - Próxima ação: confirmar o estado real do projeto e iniciar o sistema de construção em grade.
+
+### 21/11/2026 — Atualização da grade e integração documental
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; PR ainda não criado.
+- Mudanças realizadas: atualização da branch a partir da `main` sem conflitos; integração de `AGENTS.md` e `Docs/PROGRESS.md`; implementação local em `VehicleGrid.cs` com grade 7 × 5, orçamento, ocupação, remoção e validação de conectividade por BFS; cenários iniciais em `VehicleGridSmokeTest.cs`.
+- Testes realmente executados: somente inspeção estática e simulação Git. Não houve compilação ou execução no Unity neste checkpoint.
+- Verificações que ainda faltam: executar o smoke test no Play Mode e revisar a implementação no editor.
+- Decisões e divergências resolvidas: versão Unity confirmada em 6000.3.29f1; cabine confirmada como gratuita, com custo 0 no asset atual.
+- Commit ou referência da integração (se houver): merge local `12565dd` da `main` em `feat/construcao-modular`; lógica da grade commitada em `87415b7` e validação de conectividade em `957fb36`.
+- Próximo passo / bloqueios: revisar e publicar a implementação da oficina visual, separando-a das alterações dos arquivos de settings do Unity.
+
+### 22/11/2026 — Oficina visual e consolidação da grade
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; PR ainda não criado.
+- Mudanças realizadas: consolidação da grade 7 × 5 em `Assets/Scripts/Construction/VehicleGrid.cs`, incluindo cabine central, ocupação, orçamento, remoção e validação ortogonal por BFS; elaboração da cena `Assets/Scenes/Workshop.unity`; adição de `WorkshopController.cs`, `WorkshopGridView.cs` e `Assets/Prefabs/Construction/GridCell.prefab`; implementação de entrada por mouse em `Assets/Input/WorkshopControls.inputactions` para posicionar e remover blocos provisórios e atualizar a grade visual.
+- Testes realmente executados: o build da solução pelo Visual Studio concluído com sucesso em 22/11/2026. O Test Explorer executou 0 testes e não encontrou testes registrados. Não houve execução registrada no Play Mode da oficina ou do smoke test.
+- Verificações que ainda faltam: abrir `Workshop.unity` no Unity e testar posicionamento, remoção, limites, orçamento e referências; executar o smoke test no Play Mode e revisar a implementação por outro integrante.
+- Decisões e divergências resolvidas: mantida a cabine gratuita no centro da grade e o orçamento de 100 créditos; rotação por interface ainda não foi implementada.
+- Commit ou referência da integração (se houver): commits `87415b7` e `957fb36` registram a implementação e validação da grade; interação da oficina pronta para staging e commit separado das alterações de settings.
+- Próximo passo / bloqueios: criar o commit da oficina, executar o Play Mode e publicar a branch após validar as referências da cena e do Input System.
+
+### 22/11/2026 — Catálogo e interface da oficina
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; PR ainda não criado.
+- Mudanças realizadas: `WorkshopController.cs` passou a selecionar peças, posicionar/remover módulos pela grade, bloquear interação sobre elementos da interface e informar créditos, seleção e status; `WorkshopGridView.cs` converte posição da tela para célula da grade; `Workshop.unity` recebeu a interface de oficina e referências do catálogo. Foram adicionados dados e prefabs de Blindagem, Canhão, Laser, Metralhadora, Propulsor e Roda, além dos assets existentes de Cabine e Estrutura. Também foi introduzido suporte de TextMesh Pro para os elementos visuais.
+- Testes realmente executados: o build da solução pelo Visual Studio foi concluído com sucesso em 22/11/2026. O Test Explorer executou 0 testes e não encontrou testes registrados. Não houve execução registrada no Play Mode da oficina ou do smoke test.
+- Verificações que ainda faltam: confirmar no Unity as referências da cena, dos dados e dos prefabs; testar seleção, posicionamento, remoção, limites, orçamento, raycast sobre a UI e renderização do catálogo; validar o smoke test de conectividade no Play Mode.
+- Decisões e divergências resolvidas: a oficina oferece seleção, edição básica e rotação em múltiplos de 90 graus para peças marcadas como rotacionáveis. O posicionamento mostra preview verde ou vermelho e mantém a orientação ao instanciar a peça. Os custos e atributos dos novos módulos continuam provisórios e dependem de balanceamento.
+- Commit ou referência da integração (se houver): a implementação está preparada para o commit `feat(workshop): implementar catálogo de peças e interface da oficina`.
+- Próximo passo / bloqueios: revisar o staging integral, executar o Play Mode da oficina e publicar a branch após validar as referências da cena e do Input System.
+
+### 22/11/2026 — Integração oficina e arena
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; PR ainda não criado.
+- Mudanças realizadas: `BattleSession.cs` passou a preservar a grade de montagem entre cenas; `WorkshopController.StartBattle()` valida a conectividade e carrega `Arena`; `ArenaVehicleBuilder.cs` remove a montagem provisória da Arena e instancia os módulos da grade com posição e orientação; `Workshop.unity` recebeu o botão que chama `StartBattle`; `Arena.unity` recebeu o componente `ArenaVehicleBuilder`; `EditorBuildSettings.asset` inclui Oficina e Arena no build.
+- Testes realmente executados: o build da solução pelo Visual Studio foi concluído com sucesso em 22/11/2026. Não há testes registrados no Test Explorer e não houve execução no Play Mode deste fluxo.
+- Verificações que ainda faltam: executar a Oficina no Play Mode, validar montagem conectada/desconectada, iniciar a Arena pelo botão, confirmar a reconstrução das peças e verificar persistência da posição e da orientação.
+- Decisões e divergências resolvidas: o fluxo atual impede a batalha apenas com validação de conectividade por BFS; não foi confirmado emparelhamento do fluxo com combate completo ou retorno à oficina.
+- Commit ou referência da integração (se houver): implementação ainda não commitada na working tree.
+- Próximo passo / bloqueios: testar a integração no Unity, revisar o diff e registrar o commit quando a equipe validar o fluxo.
+
+### 28/11/2026 — Locomoção por rodas e propulsores
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; sem issue ou PR identificados.
+- Mudanças realizadas: adicionados `WheelModule.cs`, `ThrusterModule.cs` e `VehicleLocomotion.cs`; roda aplica força horizontal apenas quando seu collider toca layers configuradas, propulsores aplicam força na direção local enquanto Thrust está pressionado; `GameControls.inputactions` ganhou ação Thrust vinculada à barra de espaço; prefabs de roda/propulsor receberam os módulos e a roda passou a usar `CircleCollider2D`; `Arena.unity` recebeu `VehicleLocomotion`, layer Ground para solo/plataformas e rotação Z congelada no Rigidbody2D; a implementação anterior `VehicleMovement` foi desativada nessa cena.
+- Testes realmente executados: build da solução concluído com sucesso no Visual Studio; Test Explorer não encontrou testes. Não houve execução registrada no Play Mode.
+- Verificações que ainda faltam: testar no Unity a detecção de contato, movimento terrestre, força/torque dos propulsores, limite de velocidade e compatibilidade da máquina com diferentes montagens; conferir efeitos dos ajustes URP listados no status.
+- Observação relatada: quando uma roda perde parcialmente contato com a plataforma, a máquina pode prender-se na quina apesar de outra roda continuar apoiada. Investigar posteriormente a geometria dos colliders e a aplicação das forças de tração; prioridade baixa, adiado.
+- Decisões e divergências resolvidas: locomoção depende da presença e contato das rodas; propulsão usa a orientação dos módulos e a entrada Thrust; a Arena mantém a rotação Z congelada nesta etapa. O comportamento de travamento permanece sem investigação ou correção.
+- Commit ou referência da integração (se houver): mudanças ainda não commitadas.
+- Próximo passo / bloqueios: executar Play Mode para validar a locomoção; manter a investigação do travamento da roda como tarefa futura de baixa prioridade e confirmar se os ajustes de URP fazem parte desta alteração.
+
+### 28/11/2026 — Vida, HUD e resultado da partida
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; sem issue ou PR identificados.
+- Mudanças realizadas: adicionados `IDamageable.cs` e `Health.cs` com vida máxima/atual, eventos de atualização e morte e recebimento de dano; `ArenaMatchController.cs` define a vida do jogador a partir de `VehicleAssembly`, atualiza barras, apresenta resultado, pausa o tempo ao terminar e permite retornar à oficina; a cena `Arena.unity` recebeu HUD, painel de resultado, botão de retorno, Health para jogador/herói e referências do controlador.
+- Testes realmente executados: build da solução concluído com sucesso no Visual Studio. Não houve execução registrada no Play Mode; os métodos de dano de teste são contextuais de Editor e não substituem teste integrado.
+- Verificações que ainda faltam: conferir as referências no Unity; testar atualização das barras, morte de cada combatente, resultado, pausa após encerramento e retorno à oficina; ligar as armas ao contrato `IDamageable` e testar o fluxo com dano de combate real.
+- Decisões e divergências resolvidas: vida atual e máxima são separadas; vida do jogador deriva da montagem e vida do herói inicia pelo valor configurado; o contrato de dano é independente de armas concretas. Ainda não há integração observada que aplique dano de armas.
+- Commit ou referência da integração (se houver): alterações ainda não commitadas na worktree.
+- Próximo passo / bloqueios: executar Play Mode, integrar o dano das armas e revisar a cena e o fluxo de resultado.
+
+### 29/11/2026 — Protótipo de canhão e dano por projétil
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch não reconfirmada neste checkpoint; sem issue ou PR identificados.
+- Mudanças realizadas: adicionados `CannonWeapon.cs` para mirar em direção ao mouse e disparar com cadência configurável; `CannonProjectile.cs` aplica velocidade, ignora colliders do proprietário, causa dano a `Health` em colisão e expira após tempo configurado; `VehicleWeaponController.cs` obtém os canhões instanciados pelo construtor da Arena, atualiza a mira e aciona disparo; `GameControls.inputactions` ganhou Aim/Fire vinculados à posição e botão esquerdo do mouse; o prefab de Canhão ganhou pivô, cano, muzzle e configuração do projétil; a Arena recebeu o controlador e collider no herói; foi adicionado `Assets/Prefabs/Combat/CannonProjectile.prefab`.
+- Testes realmente executados: build da solução concluído com sucesso no Visual Studio. Não houve execução registrada no Play Mode nem testes automatizados.
+- Verificações que ainda faltam: conferir referências do prefab e da cena no Unity; testar mira, cadência, colisões, filtro do proprietário, dano ao herói, morte/resultado e comportamento quando o jogador morre; verificar casos de contato entre projétil e colliders sem `Health`.
+- Decisões e divergências resolvidas: o protótipo aplica dano diretamente ao componente `Health`, e o controlador coleta canhões presentes na montagem construída na Arena; somente o canhão está conectado, sem evidência de metralhadora, laser ou grupos de armas.
+- Commit ou referência da integração (se houver): alterações ainda na working tree, sem commit confirmado.
+- Próximo passo / bloqueios: validar o canhão no Play Mode, completar as demais armas/grupos e revisar o fluxo de combate integrado.
+
+### 29/11/2026 — IA inicial e ataque do herói
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; sem issue ou PR identificados.
+- Mudanças realizadas: adicionado `HeroController.cs` com estados de movimento, ataque e recuperação, aproximação/manutenção de distância horizontal, voo com altura configurável, mira no jogador e disparo temporizado; adicionado `HeroEnergyProjectile.cs`, que ignora os colliders do proprietário, move-se sem gravidade e aplica dano a `Health` em colisão; criado o prefab `HeroEnergyProjectile.prefab`; `Arena.unity` recebeu `Rigidbody2D` cinemático, pivô de mira, muzzle e controlador do herói, com vida configurada em 500 e referências serializadas.
+- Testes realmente executados: build da solução concluído com sucesso no Visual Studio. Não houve execução registrada no Play Mode nem testes automatizados.
+- Verificações que ainda faltam: conferir as referências no Unity; testar movimento e limites do herói, tempos/feedback dos estados, mira, disparo, colisão e dano ao veículo; validar interação com fim de partida, vitória/derrota e retorno à oficina.
+- Decisões e divergências resolvidas: o herói usa movimento cinemático e alterna movimento, ataque e recuperação; a vida inicial configurada na cena é 500; o ataque atual é um projétil de energia. A implementação não comprova ainda pausa, nem os demais tipos de ataque previstos.
+- Commit ou referência da integração (se houver): mudanças ainda não commitadas na worktree.
+- Próximo passo / bloqueios: executar Play Mode com a montagem do jogador e validar o fluxo de combate integrado; corrigir referências ou comportamento conforme os resultados.
+
+### 05/12/2026 — Feedback de dano e sinalização de ataque
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; sem issue ou PR identificados.
+- Mudanças realizadas: `Health.cs` publica `Damaged` com o dano efetivamente aplicado; `HealthBarHitFeedback.cs` escuta o evento, aplica um flash visual com fade não afetado pelo `timeScale` e aceita configuração opcional de áudio; `ArenaMatchController.cs` aceita sons opcionais de vitória/derrota; `HeroController.cs` ativa o indicador visual durante o estado de ataque e o desativa ao morrer; `Arena.unity` recebeu os componentes de feedback e o indicador do herói.
+- Testes realmente executados: build da solução concluído com sucesso no Visual Studio. Não houve execução registrada no Play Mode nem testes automatizados.
+- Verificações que ainda faltam: testar o feedback de dano, o flash durante o resultado pausado e a indicação de ataque no Unity; verificar referências serializadas. Os campos de áudio para impactos e resultados estão sem AudioSource/clips atribuídos na cena, portanto o feedback sonoro ainda não está comprovado.
+- Decisões e divergências resolvidas: o feedback visual é dirigido pelo evento de dano e a indicação do herói acompanha o estado Attack; os recursos de áudio são opcionais no código, mas não configurados nesta cena.
+- Commit ou referência da integração (se houver): alterações ainda não commitadas na worktree.
+- Próximo passo / bloqueios: executar Play Mode para validar a resposta visual e configurar/testar áudio quando os clips apropriados estiverem disponíveis.
 
 ### Modelo para novo checkpoint
 

@@ -60,6 +60,8 @@ public class VehicleAssembly : MonoBehaviour
         body.useAutoMass = false;
         body.mass = TotalMass;
 
+        RecalculateCenterOfMass(parts);
+
         Debug.Log(
             $"Custo: {TotalCost} | " +
             $"Massa: {TotalMass} | " +
@@ -67,5 +69,36 @@ public class VehicleAssembly : MonoBehaviour
         );
 
         return true;
+    }
+
+    private void RecalculateCenterOfMass(
+        VehiclePart[] parts)
+    {
+        Vector2 weightedPosition = Vector2.zero;
+        float totalMass = 0f;
+
+        foreach (VehiclePart part in parts)
+        {
+            if (part == null || part.Definition == null)
+                continue;
+
+            float mass = part.Definition.Mass;
+
+            Vector3 localPosition =
+                transform.InverseTransformPoint(
+                    part.transform.position
+                );
+
+            weightedPosition +=
+                (Vector2)localPosition * mass;
+
+            totalMass += mass;
+        }
+
+        if (totalMass > 0f)
+        {
+            body.centerOfMass =
+                weightedPosition / totalMass;
+        }
     }
 }

@@ -14,6 +14,7 @@ public class Health : MonoBehaviour, IDamageable
     public bool IsDead => CurrentHealth <= 0f;
 
     public event Action<Health> Changed;
+    public event Action<Health, float> Damaged;
     public event Action<Health> Died;
 
     private void Awake()
@@ -29,19 +30,32 @@ public class Health : MonoBehaviour, IDamageable
         Changed?.Invoke(this);
     }
 
+
     public void TakeDamage(float amount)
     {
         if (amount <= 0f || IsDead)
             return;
+
+        float previousHealth = CurrentHealth;
 
         CurrentHealth = Mathf.Max(
             0f,
             CurrentHealth - amount
         );
 
+        float actualDamage = previousHealth - CurrentHealth;
+
+        if (actualDamage <= 0f)
+            return;
+
+        // Evento específico de dano.
+        Damaged?.Invoke(this, actualDamage);
+
+        // Evento geral de mudança de vida.
         Changed?.Invoke(this);
 
         if (IsDead)
             Died?.Invoke(this);
     }
+
 }

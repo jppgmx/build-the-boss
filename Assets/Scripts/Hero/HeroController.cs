@@ -34,6 +34,7 @@ public class HeroController : MonoBehaviour
     [Header("Attack")]
     [SerializeField, Min(0.1f)] private float projectileSpeed = 9f;
     [SerializeField, Min(0f)] private float projectileDamage = 10f;
+    [SerializeField] private GameObject attackIndicator;
 
     private Rigidbody2D body;
     private Health health;
@@ -156,6 +157,12 @@ public class HeroController : MonoBehaviour
     private void ChangeState(HeroState nextState)
     {
         state = nextState;
+        if (attackIndicator != null)
+        {
+            attackIndicator.SetActive(
+                nextState == HeroState.Attack
+            );
+        }
 
         switch (state)
         {
@@ -223,6 +230,9 @@ public class HeroController : MonoBehaviour
 
     private void OnDied(Health source)
     {
+        if (attackIndicator != null)
+            attackIndicator.SetActive(false);
+
         enabled = false;
     }
 }

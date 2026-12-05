@@ -24,9 +24,9 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Sistema de montagem em grade                               | Implementado na branch  | `VehicleGrid.cs` implementa grade, ocupação, orçamento e BFS; os commits `87415b7` e `957fb36` registram a lógica e a validação de conectividade. |
 | Oficina visual em grade                                    | Implementada na working tree | `Workshop.unity`, `WorkshopController.cs`, `WorkshopGridView.cs`, `GridCell.prefab` e `WorkshopControls.inputactions` permitem selecionar, posicionar, remover e rotacionar peças; a interface apresenta catálogo, créditos, peça selecionada, status e preview. |
 | Integração oficina/arena                                   | Implementada localmente | `BattleSession` preserva a grade entre cenas e `ArenaVehicleBuilder` instancia a montagem na Arena; `StartBattle` valida conectividade antes da transição. |
-| Vida, HUD e resultado da partida                           | Implementação parcial   | `Health`, `IDamageable` e `ArenaMatchController` controlam vida, barras, vitória/derrota e retorno à oficina; falta integrar dano das armas e validar no Play Mode. |
+| Vida, HUD e resultado da partida                           | Implementação parcial   | `Health` emite evento de dano; barras exibem flash visual, e `ArenaMatchController` mantém vida, resultado e retorno à oficina. Play Mode pendente; referências de áudio estão vazias na cena. |
 | Armamento do jogador                                       | Implementação parcial   | Canhão com mira pelo mouse, cadência, projétil e dano está conectado ao `Health`; metralhadora, laser e grupos de armas ainda pendentes. Play Mode não validado. |
-| IA e ataque do herói                                       | Implementação parcial   | `HeroController` movimenta, mira e dispara em estados de movimento/ataque/recuperação; projétil causa dano a `Health`. Play Mode ainda não validado. |
+| IA e ataque do herói                                       | Implementação parcial   | `HeroController` movimenta, mira e dispara em estados de movimento/ataque/recuperação; indicador visual sinaliza o estado de ataque. Play Mode ainda não validado. |
 | Pausa                                                       | Pendente                | Pausar e retomar a partida ainda não implementados/confirmados.                                   |
 
 Legenda: **Relatado** = informado na conversa, sem inspeção atual; **Validado pelo líder** = funcionamento explicitamente confirmado pelo usuário; **Orientado** = passos/código apresentados, requer confirmação; **Produzida** = documento criado; **Planejado/Próximo/Pendente** = trabalho por executar ou confirmar.
@@ -243,6 +243,17 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Decisões e divergências resolvidas: o herói usa movimento cinemático e alterna movimento, ataque e recuperação; a vida inicial configurada na cena é 500; o ataque atual é um projétil de energia. A implementação não comprova ainda pausa, nem os demais tipos de ataque previstos.
 - Commit ou referência da integração (se houver): mudanças ainda não commitadas na worktree.
 - Próximo passo / bloqueios: executar Play Mode com a montagem do jogador e validar o fluxo de combate integrado; corrigir referências ou comportamento conforme os resultados.
+
+### 05/12/2026 — Feedback de dano e sinalização de ataque
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/construcao-modular`; sem issue ou PR identificados.
+- Mudanças realizadas: `Health.cs` publica `Damaged` com o dano efetivamente aplicado; `HealthBarHitFeedback.cs` escuta o evento, aplica um flash visual com fade não afetado pelo `timeScale` e aceita configuração opcional de áudio; `ArenaMatchController.cs` aceita sons opcionais de vitória/derrota; `HeroController.cs` ativa o indicador visual durante o estado de ataque e o desativa ao morrer; `Arena.unity` recebeu os componentes de feedback e o indicador do herói.
+- Testes realmente executados: build da solução concluído com sucesso no Visual Studio. Não houve execução registrada no Play Mode nem testes automatizados.
+- Verificações que ainda faltam: testar o feedback de dano, o flash durante o resultado pausado e a indicação de ataque no Unity; verificar referências serializadas. Os campos de áudio para impactos e resultados estão sem AudioSource/clips atribuídos na cena, portanto o feedback sonoro ainda não está comprovado.
+- Decisões e divergências resolvidas: o feedback visual é dirigido pelo evento de dano e a indicação do herói acompanha o estado Attack; os recursos de áudio são opcionais no código, mas não configurados nesta cena.
+- Commit ou referência da integração (se houver): alterações ainda não commitadas na worktree.
+- Próximo passo / bloqueios: executar Play Mode para validar a resposta visual e configurar/testar áudio quando os clips apropriados estiverem disponíveis.
 
 ### Modelo para novo checkpoint
 

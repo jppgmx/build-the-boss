@@ -22,6 +22,11 @@ public class ArenaMatchController : MonoBehaviour
     [SerializeField] private GameObject resultPanel;
     [SerializeField] private TMP_Text resultText;
 
+    [Header("Sounds")]
+    [SerializeField] private AudioSource uiAudioSource;
+    [SerializeField] private AudioClip victorySound;
+    [SerializeField] private AudioClip defeatSound;
+
     private bool finished;
 
     private IEnumerator Start()
@@ -95,7 +100,15 @@ public class ArenaMatchController : MonoBehaviour
             ? "VITÓRIA! O herói foi derrotado."
             : "DERROTA! Sua máquina foi destruída.";
 
+        AudioClip sound = victory
+            ? victorySound
+            : defeatSound;
+
         resultPanel.SetActive(true);
+        if (uiAudioSource != null && sound != null)
+        {
+            uiAudioSource.PlayOneShot(sound);
+        }
 
         // Interrompe a simulação após o resultado.
         Time.timeScale = 0f;

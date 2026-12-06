@@ -25,7 +25,7 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Oficina visual em grade                                    | Implementada na working tree | `Workshop.unity`, `WorkshopController.cs`, `WorkshopGridView.cs`, `GridCell.prefab` e `WorkshopControls.inputactions` permitem selecionar, posicionar, remover e rotacionar peças; a interface apresenta catálogo, créditos, peça selecionada, status e preview. |
 | Integração oficina/arena                                   | Implementada localmente | `BattleSession` preserva a grade entre cenas e `ArenaVehicleBuilder` instancia a montagem na Arena; `StartBattle` valida conectividade antes da transição. |
 | Vida, HUD e resultado da partida                           | Implementação parcial   | `Health` emite evento de dano; barras exibem flash visual, e `ArenaMatchController` mantém vida, resultado e retorno à oficina. Play Mode pendente; referências de áudio estão vazias na cena. |
-| Armamento do jogador                                       | Implementação parcial   | Canhão com mira pelo mouse, cadência, projétil e dano está conectado ao `Health`; metralhadora, laser e grupos de armas ainda pendentes. Play Mode não validado. |
+| Armamento do jogador                                       | Implementação parcial   | Canhão e metralhadora usam `ProjectileWeapon`/`BulletProjectile`, com mira, cadência e dano a `Health`; laser e grupos de armas ainda pendentes. Play Mode não validado. |
 | IA e ataque do herói                                       | Implementação parcial   | `HeroController` movimenta, mira e dispara em estados de movimento/ataque/recuperação; indicador visual sinaliza o estado de ataque. Play Mode ainda não validado. |
 | Pausa                                                       | Implementada localmente | `BattlePauseController` alterna pausa/retomada por Escape e oferece continuar ou voltar à oficina; a tela de resultado prevalece. Play Mode pendente. |
 
@@ -265,6 +265,17 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Decisões e divergências resolvidas: resultado da partida tem prioridade sobre o overlay de pausa; sair da batalha restaura o tempo antes da troca de cena. O perfil configura Windows, mas a produção e validação do executável ainda não foram confirmadas.
 - Commit ou referência da integração (se houver): alterações ainda não commitadas na worktree.
 - Próximo passo / bloqueios: validar o fluxo de pausa no Play Mode e testar o perfil/build Windows antes da entrega.
+
+### 06/12/2026 — Metralhadora e sistema compartilhado de projéteis
+
+- Responsável: Líder (jppgmx).
+- Issue / branch / PR (se houver): branch `feat/metralhadora`, sincronizada com `origin/feat/metralhadora`; commit `41d8646`.
+- Mudanças realizadas: criada a base `ProjectileWeapon` para parâmetros, mira, cadência e disparo; `CannonWeapon` e `MachineGunWeapon` reutilizam essa implementação; o projétil comum foi renomeado de `CannonProjectile` para `BulletProjectile` e continua ignorando o proprietário, movendo-se sem gravidade e aplicando dano a `Health`; adicionado o prefab `MachineGunProjectile` e configurado o prefab da metralhadora para disparar com o controlador compartilhado. A worktree tem ainda uma alteração não commitada em `MachineGunProjectile.prefab`, que separa o visual do objeto com collider e ajusta a orientação/dimensão visual do projétil.
+- Testes realmente executados: build da solução concluído com sucesso no Visual Studio. Não houve execução registrada no Play Mode nem testes automatizados.
+- Verificações que ainda faltam: testar no Unity a mira e cadência de ambos os armamentos, colisão e dano dos projéteis, configuração visual/collider do prefab local e compatibilidade com pausa e encerramento da partida.
+- Decisões e divergências resolvidas: canhão e metralhadora compartilham agora a mesma implementação base de arma e projétil, com configuração própria nos componentes/prefabs. Laser e grupos de armas seguem pendentes.
+- Commit ou referência da integração (se houver): código base commitado em `41d8646`; ajuste posterior do prefab da metralhadora permanece local e não commitado.
+- Próximo passo / bloqueios: validar o prefab e os dois armamentos no Play Mode; revisar a alteração local de `ProjectSettings/ProjectSettings.asset`, que aparece modificada no status mas não apresenta diff textual.
 
 ### Modelo para novo checkpoint
 

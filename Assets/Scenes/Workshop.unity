@@ -1760,7 +1760,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 100
+  m_SortingOrder: 10
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 0.21568628}
@@ -2342,6 +2342,8 @@ MonoBehaviour:
   budget: 100
   cabin: {fileID: 11400000, guid: a9759a9477099284d9bf56c0e84a2d18, type: 2}
   structure: {fileID: 11400000, guid: 7b970dc7d6d0c5842913cc44e94b4c03, type: 2}
+  wheel: {fileID: 11400000, guid: 9230518195f6a504b8fbfa45c4445b36, type: 2}
+  weapon: {fileID: 11400000, guid: 89cd447111c03234399975b2b173e1f4, type: 2}
   view: {fileID: 1307736994}
   workshopCamera: {fileID: 1116831828}
   budgetText: {fileID: 916655830}

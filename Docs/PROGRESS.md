@@ -24,13 +24,13 @@
 | Área | Situação em 06/12 | Evidência e próximo cuidado |
 | --- | --- | --- |
 | Projeto e ambiente | Configurado; validação de execução pendente | Unity **6000.3.29f1** em `ProjectSettings/ProjectVersion.txt`; conferido no repositório, sem abertura do Editor nesta última inspeção. |
-| Oficina e grade | Implementada; uso relatado pelo líder | Grade **7 × 5**, orçamento **100**, catálogo, posicionar/remover, rotação, preview e BFS. Executar teste formal de limites, conectividade e custos. |
-| Peças e física | Implementadas; movimento usado no desenvolvimento | Oito categorias; um `Rigidbody2D` por máquina; rodas, propulsores, massa, centro de massa e vida agregada. Quina de plataforma ainda é limitação conhecida. |
+| Oficina e grade | Implementada; montagem inicial ampliada | Grade **7 × 5**, orçamento **100**, catálogo, posicionar/remover, rotação, preview e BFS. Montagem inicial atualizada (`WorkshopController`/`Workshop.unity`) para cabine + estrutura + canhão + 2 rodas (**código conferido**). Executar teste formal de limites, conectividade e custos. |
+| Peças e física | Implementadas; plataformas móveis adicionadas | Oito categorias; um `Rigidbody2D` por máquina; rodas, propulsores, massa, centro de massa e vida agregada. Arena recebeu 4 plataformas com `MovingPlatform` + `PlatformEffector2D` na layer `Platform` (7) (**código conferido**). **Atenção:** em `Arena.unity`, `groundLayers` do `Player` está em `64` (só `Ground`, sem `Platform`) e os `Rigidbody2D` das plataformas estão `Dynamic` (`m_BodyType: 0`, `m_GravityScale: 1`); validar no Editor. |
 | Workshop → Arena | Implementado; validação integral pendente | `BattleSession`, `ArenaVehicleBuilder` e validações de construção/atributos; testar troca de cena e reconstrução de diferentes máquinas. |
-| Armas | **Três armas visíveis juntas**, conforme captura do líder | `WeaponBase`, `ProjectileWeapon`, `CannonWeapon`, `MachineGunWeapon`, `LaserWeapon`, `BulletProjectile`. Testar dano, obstáculos, alcance e pausa após últimas correções. |
-| Herói e dano | Implementados; regressão pendente | IA de movimento/ataque/recuperação; `Health` e eventos; confirmar ataques e dano nas duas direções. |
+| Armas | **Três armas visíveis juntas**; ajuste para plataformas one-way | `WeaponBase`, `ProjectileWeapon`, `CannonWeapon`, `MachineGunWeapon`, `LaserWeapon`, `BulletProjectile`. `Laser.prefab` com `maxRange: 10`; laser e projéteis (`BulletProjectile`, `HeroEnergyProjectile`) ignoram `Platform` quando apontam/voam horizontalmente ou para cima (`y >= -0.01f`) (**código conferido**). Testar dano, plataformas, alcance e pausa no Editor. |
+| Herói e dano | Implementados; regressão pendente | IA de movimento/ataque/recuperação; `Health` e eventos; `Hero` e filhos movidos para layer `Hero` (9) em `Arena.unity`. Confirmar ataques, projétil em plataformas e dano nas duas direções. |
 | HUD, resultado e pausa | Implementados; uso parcial confirmado | Barras de vida visualmente verificadas e menu de Esc relatado como concluído; testar vitória, derrota, pausa, saída e segunda batalha. |
-| Arte e animação | Integração final não comprovada | Guia original do artista e apêndice v0.2 preparados. Confirmar ao menos uma animação **autoral integrada**. |
+| Arte e animação | Spritesheet inicial integrado; integração final pendente | `Assets/Art/Components/spritesheet.png` adicionado via PR #7 (`860089f`). Falta aplicar sprites nos prefabs/cenas e confirmar ao menos uma animação **autoral integrada**. |
 | Áudio | Não comprovado na cena | Campos opcionais de sons e feedback de dano existem. Importar, associar, ouvir e creditar os recursos. |
 | Build Windows | Perfil configurado; build não comprovada | `Assets/Settings/Build Profiles/BTB-Windows.asset`; gerar ZIP, executar fora do Editor e testar em outra máquina, se possível. |
 | Documentação e colaboração | Em andamento | Professor já foi comunicado, segundo relato do líder, da redução da equipe; atualizar responsabilidades, ficha, créditos e evidências reais de GitHub/Projects. |
@@ -43,7 +43,7 @@ Ordem por **risco para a entrega**, não por número de aula. Marcar `[x]` somen
 
 - [ ] **Teste integral no Editor:** Workshop → montar máquina válida → Arena → disparos/dano → vitória ou derrota → retorno → segunda batalha. Registrar resultado, data e problemas.
 - [ ] **Teste de falha controlada:** prefab ausente e atributos inválidos devem bloquear a partida com erro claro; restaurar referências após o teste.
-- [ ] **Teste de combate e física:** canhão, metralhadora e laser juntos; plataforma bloqueia laser; alcance máximo; projéteis não acertam a própria máquina; disparos param na pausa.
+- [ ] **Teste de combate e física:** canhão, metralhadora e laser juntos; plataformas móveis (`MovingPlatform` + `PlatformEffector2D`) com `Rigidbody2D` estável e tração das rodas (`groundLayers` incluindo `Platform`); disparo/laser atravessando plataforma de baixo/horizontal e bloqueando de cima; alcance máximo (`maxRange: 10`); projéteis não acertam a própria máquina; disparos param na pausa.
 - [ ] **Gerar build Windows e executar fora do Editor:** confirmar cenas, Input System, UI, dados, áudio e carregamento; empacotar pasta completa em ZIP.
 - [ ] **Revalidar após correções:** A/B e demais ajustes de robustez foram registrados em revisões de scripts; confirmar na branch atual e repetir cenários afetados.
 
@@ -74,7 +74,8 @@ Ordem por **risco para a entrega**, não por número de aula. Marcar `[x]` somen
 | Armas | `VehicleWeaponController` encontra `WeaponBase`; `ProjectileWeapon` atende canhão/metralhadora; `LaserWeapon` utiliza raycast e `LineRenderer`. **Todas disparam pelo botão esquerdo; grupos adiados.** |
 | IA | `HeroController` com estados de movimento, ataque e recuperação; projétil de energia separado. |
 | Partida/UI | `ArenaMatchController` controla vida, resultado e retorno; `BattlePauseController` controla Esc/pausa. O resultado tem prioridade sobre a pausa. |
-| Configuração física do laser | Máscara registrada como `m_Bits: 192`: `Ground` (layer 6) + `Hero` (layer 7), excluindo `PlayerVehicle` (layer 8). Conferir na cena. |
+| Plataformas e layers | Layers em `TagManager.asset`: `Ground` (6), `Platform` (7), `Vehicle` (8) e `Hero` (9). Na Arena, `Platform01`–`Platform04` usam `MovingPlatform` + `PlatformEffector2D` (one-way). Conferir `Rigidbody2D` (`Kinematic` vs `Dynamic`), `groundLayers` do `Player` e layer de `Laser.prefab` (atualmente `0`). |
+| Configuração física do laser | `Laser.prefab` usa `maxRange: 10` e `collisionMask` `m_Bits: 192` (`Ground` 6 + `Platform` 7). Em runtime, `LaserWeapon.cs` adiciona `Hero` (9) à máscara e remove `Platform` (7) quando `direction.y >= -0.01f`. |
 
 **Parâmetros de referência verificados nos assets no último snapshot:** cabine = custo 0, massa 2, vida bônus 100; estrutura = custo 5, massa 1, vida bônus 15. Uma cabine + duas estruturas: custo 10, massa 4, vida máxima 130. Outros preços do GDD são provisórios e requerem balanceamento.
 
@@ -82,13 +83,13 @@ Ordem por **risco para a entrega**, não por número de aula. Marcar `[x]` somen
 
 ## 5. Repositório e colaboração — última evidência disponível
 
-- **Snapshot documentado:** 06/12/2026, branch `feat/laser`, HEAD `a046bba`, descrita como sincronizada com `origin/feat/laser` durante aquela conferência estática. **Não afirmar que esse ainda é o HEAD ou a worktree atual** sem novo `git status`.
-- **Commits registrados:** `87415b7` (lógica de grade), `957fb36` (BFS), `41d8646` (metralhadora), `8e3c9a9` (laser) e `a046bba` (ordem visual). Outros commits históricos permanecem no histórico arquivado.
-- **Correções de scripts:** a conferência do documento de correções apontou os ajustes presentes na branch inspecionada; o líder informou ter tratado especificamente os pontos A e B. Comparar o código atual, não reaplicar um ZIP antigo automaticamente.
-- **Integração de branches:** `feature/construcao-modular` foi considerada pronta para merge pelo líder; **não há evidência aqui do merge efetivo em `main`**. Consultar `git log --graph`/PR antes de atualizar esse status.
-- **Equipe:** o líder assumiu a programação restante após saída do segundo programador; o artista permanece como responsável planejado pelos recursos audiovisuais. O professor já foi informado da situação, segundo o líder. Registrar na ficha somente contribuições efetivamente realizadas.
+- **Snapshot documentado:** 06/12/2026, branch `main`, HEAD `d1d8538` (sincronizado com `origin/main` após merges dos PRs `#5` `feat/metralhadora`, `#6` `feat/laser` e `#7` `feat/sprites`), com alterações locais de plataformas móveis, layers, armas e montagem inicial preparadas em staging (**conferência estática; pendente de commit e de validação no Editor**).
+- **Atenção ao fluxo de branches:** as alterações locais atuais estão diretamente sobre `main`; avaliar mover para uma branch dedicada antes do commit/PR, conforme `AGENTS.md`.
+- **Commits e PRs recentes em `main`:** `eaebe50` (PR #5 `feat/metralhadora`), `867ef8f` (PR #6 `feat/laser` com `8e3c9a9`, `3815c3d`, `3433955`, `a046bba`, `241c6a0`) e `d1d8538` (PR #7 `feat/sprites` com `860089f`, adicionando `Assets/Art/Components/spritesheet.png`).
+- **Correções de scripts:** consolidadas no merge do PR #6 (`867ef8f`); não reaplicar patches antigos sem comparar com o código atual.
+- **Equipe:** o líder assumiu a programação restante após saída do segundo programador; o artista permanece como responsável pelos recursos audiovisuais (contribuição inicial de spritesheet em `860089f`). O professor já foi informado da situação, segundo o líder. Registrar na ficha somente contribuições efetivamente realizadas.
 - **Prazo:** o GDD v0.1 citava 28/11 e 05/12; o líder informou **12/12/2026** como prazo de entrega atual. Confirmar as condições formais aplicáveis se necessário; não substituir a data histórica do GDD.
-- **Issues/PRs e GitHub Projects:** não verificados nesta revisão documental; usar identificadores reais antes de registrar conclusão de tarefas.
+- **Issues/PRs e GitHub Projects:** PRs `#5`, `#6` e `#7` verificados no histórico Git; quadro do GitHub Projects não inspecionado diretamente nesta revisão.
 
 ## 6. Histórico condensado
 
@@ -98,12 +99,20 @@ Ordem por **risco para a entrega**, não por número de aula. Marcar `[x]` somen
 | 28/11 | Rodas e propulsores, montagem física, vida global, HUD e resultado | Implementações e configurações documentadas; quina de plataforma registrada como questão menor. |
 | 29/11 | Canhão, projéteis, Input de disparo, herói com FSM e ataque de energia | Build da solução registrada; validação integral pendente na documentação. |
 | 05/12 | Feedback de dano, sinal de ataque, pausa por Esc, perfil Windows | Implementado e discutido nas aulas; áudio e build final ainda sem comprovação no snapshot. |
-| 06/12 | Metralhadora, bala retangular orientada no prefab, laser com raycast e feixe; refatoração `WeaponBase` | Líder mostrou três armas simultâneas. Commit de laser e ajustes visuais registrados. |
-| 06/12 | Varredura de scripts e validações de montagem, controles e áudio | Conferência estática e correções registradas; **não equivale a testes executados**. |
+| 06/12 | Metralhadora, laser com raycast/feixe, refatoração `WeaponBase` e spritesheet inicial | PRs `#5`, `#6` e `#7` integrados em `main` (`d1d8538`); líder mostrou três armas simultâneas. |
+| 06/12 | Plataformas móveis one-way, reorganização de layers (`Platform`/`Vehicle`/`Hero`), ajuste de armas/projéteis e montagem inicial | **Código conferido** em staging sobre `main`; testes no Editor pendentes e pontos de física em `Arena.unity` sinalizados. |
 
 O histórico integral de checkpoints, incluindo observações antigas de branches e testes, foi preservado à parte. Evitar replicar neste painel informações já superadas.
 
-## 7. Modelo de próximo checkpoint
+## 7. Último checkpoint e modelo
+
+### 2026-12-06 — Conferência de plataformas móveis, layers, armas e montagem inicial
+- **Responsável:** jppgmx (conferência documental assistida)
+- **Branch / commit / PR:** `main` (base `d1d8538`, alterações em staging sem commit)
+- **Mudança efetiva:** criação de `MovingPlatform.cs`; 4 plataformas móveis com `PlatformEffector2D` em `Arena.unity`; layers reorganizadas em `TagManager.asset` (`Platform` 7, `Vehicle` 8, `Hero` 9); ajuste one-way em `BulletProjectile.cs`, `HeroEnergyProjectile.cs` e `LaserWeapon.cs`; `Laser.prefab` com `maxRange: 10`; montagem inicial da oficina ampliada em `WorkshopController.cs` e `Workshop.unity` (cabine + estrutura + canhão + 2 rodas).
+- **Evidência:** revisão estática de `git status`, `git diff`, scripts, cenas e prefabs (Unity Editor não executado).
+- **Resultado do teste:** não executado.
+- **Pendência e próxima ação:** verificar no Editor (1) `Rigidbody2D` das plataformas em `Arena.unity` (atualmente `Dynamic` com `GravityScale = 1`), (2) `VehicleLocomotion.groundLayers` (atualmente só `Ground`, sem `Platform`), (3) layer de `Laser.prefab` (atualmente `0` em vez de `Vehicle` 8), e decidir se o commit seguirá em branch dedicada antes de testar o ciclo completo Workshop → Arena.
 
 Ao concluir uma etapa, acrescente **somente um registro curto** e atualize a tabela de estado e o checklist aplicável:
 

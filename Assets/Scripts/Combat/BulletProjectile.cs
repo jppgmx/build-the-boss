@@ -72,6 +72,13 @@ public class BulletProjectile : MonoBehaviour
         if (other.isTrigger)
             return;
 
+        // Tratamento especial para plataformas.
+        if (other.gameObject.layer == LayerMask.NameToLayer("Platform"))
+        {
+            if (body.linearVelocity.y >= -0.01f)
+                return;
+        }
+
         Health target = other.GetComponentInParent<Health>();
 
         // Não atingir o próprio jogador.

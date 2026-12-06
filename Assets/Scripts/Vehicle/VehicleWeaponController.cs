@@ -16,8 +16,7 @@ public class VehicleWeaponController : MonoBehaviour
     [SerializeField]
     private Camera battleCamera;
 
-    private ProjectileWeapon[] weapons;
-    private LaserWeapon[] lasers;
+    private WeaponBase[] weapons;
     private Health playerHealth;
 
     private void OnEnable()
@@ -30,36 +29,22 @@ public class VehicleWeaponController : MonoBehaviour
     {
         aimAction?.action?.Disable();
         fireAction?.action?.Disable();
-        foreach (LaserWeapon laser in (lasers ?? new LaserWeapon[0]))
-            laser.Stop();
     }
 
     private void Start()
     {
         playerHealth = GetComponent<Health>();
 
-        weapons =
-            GetComponentsInChildren<ProjectileWeapon>();
-        lasers =
-            GetComponentsInChildren<LaserWeapon>();
+        weapons = GetComponentsInChildren<WeaponBase>();
 
-        Debug.Log(
-            $"Armas de projéteis instaladas: {weapons.Length}"
-        );
-        Debug.Log(
-            $"Armas de laser instaladas: {lasers.Length}"
-        );
+        Debug.Log($"Armas instaladas: {weapons.Length}");
     }
 
     private void Update()
     {
         if (Time.timeScale == 0f)
         {
-            if (lasers != null)
-            {
-                foreach (LaserWeapon laser in lasers)
-                    laser.Stop();
-            }
+            StopAllLasers();
             return;
         }
         else if (playerHealth == null ||
@@ -85,30 +70,32 @@ public class VehicleWeaponController : MonoBehaviour
                 )
             );
 
-        foreach (ProjectileWeapon weapon in weapons)
+        foreach (var weapon in weapons)
         {
             weapon.AimAt(worldPosition);
         }
 
-        foreach (LaserWeapon laser in lasers)
+        bool isFiring = fireAction.action.IsPressed();
+        if(isFiring)
         {
-            laser.AimAt(worldPosition);
-        }
-
-        bool firing = fireAction.action.IsPressed();
-
-        if (firing)
-        {
-            foreach (ProjectileWeapon weapon in weapons)
+            foreach (var weapon in weapons)
             {
-                weapon.TryFire(playerHealth);
+                weapon.TryFire();
             }
+            return;
         }
+        
+        StopAllLasers();
+    }
 
-        // Chamado tanto ao pressionar quanto ao soltar.
-        foreach (LaserWeapon laser in lasers)
+    private void StopAllLasers()
+    {
+        foreach (var weapon in weapons)
         {
-            laser.SetFiring(playerHealth, firing);
+            if (weapon is LaserWeapon laser)
+            {
+                laser.Stop();
+            }
         }
     }
 }

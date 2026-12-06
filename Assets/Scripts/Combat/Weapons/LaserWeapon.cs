@@ -1,12 +1,8 @@
 
 using UnityEngine;
 
-public class LaserWeapon : MonoBehaviour
+public class LaserWeapon : WeaponBase
 {
-    [Header("Aiming")]
-    [SerializeField] private Transform aimingPivot;
-    [SerializeField] private Transform muzzle;
-
     [Header("Visual")]
     [SerializeField] private LineRenderer beam;
 
@@ -36,34 +32,13 @@ public class LaserWeapon : MonoBehaviour
         beam.enabled = false;
     }
 
-    public void AimAt(Vector2 targetPosition)
-    {
-        if (aimingPivot == null)
-            return;
-
-        Vector2 direction =
-            targetPosition - (Vector2)aimingPivot.position;
-
-        if (direction.sqrMagnitude < 0.0001f)
-            return;
-
-        float angle = Mathf.Atan2(
-            direction.y,
-            direction.x
-        ) * Mathf.Rad2Deg;
-
-        aimingPivot.rotation =
-            Quaternion.Euler(0f, 0f, angle);
-    }
-
-    public void SetFiring(Health owner, bool firing)
+    public override void TryFire()
     {
         if (beam == null || muzzle == null)
             return;
 
-        if (!firing ||
-            owner == null ||
-            owner.IsDead ||
+        if (Owner == null ||
+            Owner.IsDead ||
             Time.timeScale == 0f)
         {
             Stop();
@@ -92,7 +67,7 @@ public class LaserWeapon : MonoBehaviour
             Health target =
                 hit.collider.GetComponentInParent<Health>();
 
-            if (target != null && target != owner)
+            if (target != null && target != Owner)
             {
                 target.TakeDamage(
                     damagePerSecond * Time.deltaTime

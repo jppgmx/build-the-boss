@@ -25,7 +25,7 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Oficina visual em grade                                    | Implementada na working tree | `Workshop.unity`, `WorkshopController.cs`, `WorkshopGridView.cs`, `GridCell.prefab` e `WorkshopControls.inputactions` permitem selecionar, posicionar, remover e rotacionar peças; a interface apresenta catálogo, créditos, peça selecionada, status e preview. |
 | Integração oficina/arena                                   | Implementada localmente | `BattleSession` preserva a grade entre cenas e `ArenaVehicleBuilder` instancia a montagem na Arena; `StartBattle` valida conectividade antes da transição. |
 | Vida, HUD e resultado da partida                           | Implementação parcial   | `Health` emite evento de dano; barras exibem flash visual, e `ArenaMatchController` mantém vida, resultado e retorno à oficina. Play Mode pendente; referências de áudio estão vazias na cena. |
-| Armamento do jogador                                       | Implementação parcial   | Canhão e metralhadora usam `ProjectileWeapon`/`BulletProjectile`; `LaserWeapon` foi implementado localmente com mira, raio, dano contínuo e feixe visual. Grupos de armas e Play Mode seguem pendentes. |
+| Armamento do jogador                                       | Funcionamento confirmado pelo usuário | `WeaponBase` compartilha mira, referências e obtenção em cache de `Health`; `ProjectileWeapon` e `LaserWeapon` implementam `TryFire()`, e o controlador coleta as armas pela base. Grupos de armas ainda pendentes. |
 | IA e ataque do herói                                       | Implementação parcial   | `HeroController` movimenta, mira e dispara em estados de movimento/ataque/recuperação; indicador visual sinaliza o estado de ataque. Play Mode ainda não validado. |
 | Pausa                                                       | Implementada localmente | `BattlePauseController` alterna pausa/retomada por Escape e oferece continuar ou voltar à oficina; a tela de resultado prevalece. Play Mode pendente. |
 
@@ -289,6 +289,17 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Decisões e divergências resolvidas: o feixe usa `Physics2D.Raycast`, `LineRenderer` e dano por segundo configurável. A implementação está local e ainda não foi validada; grupos de armas permanecem pendentes.
 - Commit ou referência da integração (se houver): alterações locais ainda não commitadas.
 - Próximo passo / bloqueios: revisar o staging e executar a validação integrada no Play Mode antes de considerar o laser concluído.
+
+### 06/12/2026 — Refatoração do contrato comum das armas
+
+- Responsável: não confirmado.
+- Issue / branch / PR (se houver): branch `feat/laser`; sem issue ou PR identificados.
+- Mudanças realizadas: criada `WeaponBase` com `AimAt` virtual, `TryFire` abstrato, referências comuns de mira e muzzle e propriedade `Owner` que busca `Health` na hierarquia uma única vez; `ProjectileWeapon` e `LaserWeapon` herdam da base; o `VehicleWeaponController` coleta armas via `WeaponBase`, chama `TryFire` e encerra especificamente os lasers com `Stop`.
+- Testes realmente executados: o usuário confirmou que a refatoração funcionou e que as armas estão funcionando. Nenhuma execução independente de build ou testes automatizados nesta etapa.
+- Verificações que ainda faltam: validar no Unity referências dos prefabs, pausa e fim da partida; grupos de armas seguem pendentes.
+- Decisões e divergências resolvidas: a base centraliza mira e proprietário, mas mantém o disparo polimórfico; `Stop` continua específico do laser.
+- Commit ou referência da integração (se houver): alterações locais ainda não commitadas.
+- Próximo passo / bloqueios: continuar a integração de combate e validar os fluxos pendentes no Play Mode.
 
 ### Modelo para novo checkpoint
 

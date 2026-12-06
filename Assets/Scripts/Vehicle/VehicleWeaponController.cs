@@ -5,13 +5,17 @@ using UnityEngine.InputSystem;
 public class VehicleWeaponController : MonoBehaviour
 {
     [Header("Input")]
-    [SerializeField] private InputActionReference aimAction;
-    [SerializeField] private InputActionReference fireAction;
+    [SerializeField]
+    private InputActionReference aimAction;
+
+    [SerializeField]
+    private InputActionReference fireAction;
 
     [Header("Camera")]
-    [SerializeField] private Camera battleCamera;
+    [SerializeField]
+    private Camera battleCamera;
 
-    private CannonWeapon[] cannons;
+    private ProjectileWeapon[] weapons;
     private Health playerHealth;
 
     private void OnEnable()
@@ -30,12 +34,11 @@ public class VehicleWeaponController : MonoBehaviour
     {
         playerHealth = GetComponent<Health>();
 
-        // Os módulos já foram construídos no Awake
-        // pelo ArenaVehicleBuilder.
-        cannons = GetComponentsInChildren<CannonWeapon>();
+        weapons =
+            GetComponentsInChildren<ProjectileWeapon>();
 
         Debug.Log(
-            $"Canhões instalados: {cannons.Length}"
+            $"Armas de projéteis instaladas: {weapons.Length}"
         );
     }
 
@@ -47,14 +50,14 @@ public class VehicleWeaponController : MonoBehaviour
             battleCamera == null ||
             aimAction == null ||
             fireAction == null ||
-            cannons == null)
+            weapons == null)
             return;
 
         Vector2 screenPosition =
             aimAction.action.ReadValue<Vector2>();
 
-        // A Arena utiliza o plano Z = 0.
-        float depth = -battleCamera.transform.position.z;
+        float depth =
+            -battleCamera.transform.position.z;
 
         Vector3 worldPosition =
             battleCamera.ScreenToWorldPoint(
@@ -65,17 +68,17 @@ public class VehicleWeaponController : MonoBehaviour
                 )
             );
 
-        foreach (CannonWeapon cannon in cannons)
+        foreach (ProjectileWeapon weapon in weapons)
         {
-            cannon.AimAt(worldPosition);
+            weapon.AimAt(worldPosition);
         }
 
         if (!fireAction.action.IsPressed())
             return;
 
-        foreach (CannonWeapon cannon in cannons)
+        foreach (ProjectileWeapon weapon in weapons)
         {
-            cannon.TryFire(playerHealth);
+            weapon.TryFire(playerHealth);
         }
     }
 }

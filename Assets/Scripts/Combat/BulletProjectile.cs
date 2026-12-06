@@ -3,7 +3,7 @@ using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(Collider2D))]
-public class CannonProjectile : MonoBehaviour
+public class BulletProjectile : MonoBehaviour
 {
     [SerializeField, Min(0.1f)]
     private float lifetime = 3f;
@@ -50,6 +50,17 @@ public class CannonProjectile : MonoBehaviour
         body.gravityScale = 0f;
         body.linearVelocity =
             direction.normalized * projectileSpeed;
+
+        Vector2 flightDirection = direction.normalized;
+
+        float angle = Mathf.Atan2(
+            flightDirection.y,
+            flightDirection.x
+        ) * Mathf.Rad2Deg;
+
+        body.SetRotation(angle);
+
+        body.linearVelocity = flightDirection * projectileSpeed;
 
         initialized = true;
 

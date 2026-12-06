@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7878076094525215780}
   - component: {fileID: 3929613803269074238}
   - component: {fileID: 7578760442258333250}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cabin
   m_TagString: Untagged
   m_Icon: {fileID: 0}

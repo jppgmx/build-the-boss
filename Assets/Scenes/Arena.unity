@@ -340,7 +340,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 75012587}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Muzzle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -896,7 +896,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 232867718}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: AimPivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1566,7 +1566,7 @@ GameObject:
   - component: {fileID: 556004088}
   - component: {fileID: 556004090}
   - component: {fileID: 556004089}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: AttackIndicator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1962,7 +1962,7 @@ GameObject:
   - component: {fileID: 613444945}
   - component: {fileID: 613444946}
   - component: {fileID: 613444947}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Hero
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2859,7 +2859,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1201945428}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Components
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3143,6 +3143,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c79660ec006c8d4ca669f6672fa7a3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArenaMatchController
+  pauseController: {fileID: 0}
   playerHealth: {fileID: 1271593432}
   heroHealth: {fileID: 613444942}
   vehicleAssembly: {fileID: 1271593429}
@@ -3185,7 +3186,7 @@ GameObject:
   - component: {fileID: 1271593431}
   - component: {fileID: 1271593432}
   - component: {fileID: 1271593433}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}

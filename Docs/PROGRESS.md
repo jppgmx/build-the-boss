@@ -25,7 +25,7 @@ Este arquivo é um registro vivo para a equipe e os agentes de IA. As instruçõ
 | Oficina visual em grade                                    | Implementada na working tree | `Workshop.unity`, `WorkshopController.cs`, `WorkshopGridView.cs`, `GridCell.prefab` e `WorkshopControls.inputactions` permitem selecionar, posicionar, remover e rotacionar peças; a interface apresenta catálogo, créditos, peça selecionada, status e preview. |
 | Integração oficina/arena                                   | Implementada localmente | `BattleSession` preserva a grade entre cenas e `ArenaVehicleBuilder` instancia a montagem na Arena; `StartBattle` valida conectividade antes da transição. |
 | Vida, HUD e resultado da partida                           | Implementação parcial   | `Health` emite evento de dano; barras exibem flash visual, e `ArenaMatchController` mantém vida, resultado e retorno à oficina. Play Mode pendente; referências de áudio estão vazias na cena. |
-| Armamento do jogador                                       | Implementação parcial   | Canhão e metralhadora usam `ProjectileWeapon`/`BulletProjectile`, com mira, cadência e dano a `Health`; laser e grupos de armas ainda pendentes. Play Mode não validado. |
+| Armamento do jogador                                       | Implementação parcial   | Canhão e metralhadora usam `ProjectileWeapon`/`BulletProjectile`; `LaserWeapon` foi implementado localmente com mira, raio, dano contínuo e feixe visual. Grupos de armas e Play Mode seguem pendentes. |
 | IA e ataque do herói                                       | Implementação parcial   | `HeroController` movimenta, mira e dispara em estados de movimento/ataque/recuperação; indicador visual sinaliza o estado de ataque. Play Mode ainda não validado. |
 | Pausa                                                       | Implementada localmente | `BattlePauseController` alterna pausa/retomada por Escape e oferece continuar ou voltar à oficina; a tela de resultado prevalece. Play Mode pendente. |
 
@@ -132,7 +132,9 @@ O líder pode iniciar a construção; o segundo programador pode desenvolver o h
 - [ ] Implementar limites laterais da arena, evitando que a máquina saia indefinidamente.
 - [x] Separar vida atual e máxima em `Health` e configurar a vida do jogador a partir da montagem.
 - [x] Integrar o canhão e o projétil ao sistema `Health` para aplicar dano.
-- [ ] Implementar metralhadora, laser e ativação de grupos de armas.
+- [x] Implementar metralhadora com o sistema compartilhado `ProjectileWeapon`.
+- [ ] Validar no Play Mode o laser implementado localmente: mira, alcance, colisão, dano contínuo e desligamento do feixe.
+- [ ] Implementar grupos de armas.
 - [x] Adicionar ao herói estados de movimento, ataque e recuperação com disparo de projétil de energia.
 - [ ] Testar disparo, colisão, dano, vitória, derrota, HUD e retorno à oficina no Play Mode.
 - [ ] Implementar e testar pausa/retomada da partida.
@@ -276,6 +278,17 @@ O GDD v0.1 informa apresentações síncronas em 21/11 e 28/11 (6 a 10 minutos, 
 - Decisões e divergências resolvidas: canhão e metralhadora compartilham agora a mesma implementação base de arma e projétil, com configuração própria nos componentes/prefabs. Laser e grupos de armas seguem pendentes.
 - Commit ou referência da integração (se houver): código base commitado em `41d8646`; ajuste posterior do prefab da metralhadora permanece local e não commitado.
 - Próximo passo / bloqueios: validar o prefab e os dois armamentos no Play Mode; revisar a alteração local de `ProjectSettings/ProjectSettings.asset`, que aparece modificada no status mas não apresenta diff textual.
+
+### 06/12/2026 — Implementação local do laser
+
+- Responsável: não confirmado.
+- Issue / branch / PR (se houver): branch `feat/laser`; sem issue ou PR identificados.
+- Mudanças realizadas: criado `LaserWeapon.cs`, que mira, executa raio 2D até alcance configurável e aplica dano contínuo ao alvo com `Health`; o `VehicleWeaponController` encontra lasers na montagem, compartilha a mira e encaminha o estado do disparo; criado o material `LaserBeamMaterial.mat` e configurado o prefab `Laser.prefab` com pivô, muzzle, cano, emissor e feixe `LineRenderer`. Também foram ajustadas layers e máscaras de colisão em prefabs e na Arena, adicionadas as layers `Hero` e `PlayerVehicle`, e configurada força no prefab do propulsor.
+- Testes realmente executados: nenhum teste nem validação no Play Mode nesta etapa.
+- Verificações que ainda faltam: conferir referências serializadas no Unity; validar visual do feixe, mira, alcance, colisão, dano ao herói, pausa e fim da partida; validar que as layers e máscaras de colisão não prejudiquem projéteis ou locomoção.
+- Decisões e divergências resolvidas: o feixe usa `Physics2D.Raycast`, `LineRenderer` e dano por segundo configurável. A implementação está local e ainda não foi validada; grupos de armas permanecem pendentes.
+- Commit ou referência da integração (se houver): alterações locais ainda não commitadas.
+- Próximo passo / bloqueios: revisar o staging e executar a validação integrada no Play Mode antes de considerar o laser concluído.
 
 ### Modelo para novo checkpoint
 

@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Health))]
 public class VehicleWeaponController : MonoBehaviour
 {
     [Header("Input")]
@@ -15,7 +16,7 @@ public class VehicleWeaponController : MonoBehaviour
     [SerializeField]
     private Camera battleCamera;
 
-    private ProjectileWeapon[] weapons;
+    private WeaponBase[] weapons;
     private Health playerHealth;
 
     private void OnEnable()
@@ -26,6 +27,7 @@ public class VehicleWeaponController : MonoBehaviour
 
     private void OnDisable()
     {
+        StopAllLasers();
         aimAction?.action?.Disable();
         fireAction?.action?.Disable();
     }
@@ -34,12 +36,9 @@ public class VehicleWeaponController : MonoBehaviour
     {
         playerHealth = GetComponent<Health>();
 
-        weapons =
-            GetComponentsInChildren<ProjectileWeapon>();
+        weapons = GetComponentsInChildren<WeaponBase>();
 
-        Debug.Log(
-            $"Armas de projéteis instaladas: {weapons.Length}"
-        );
+        Debug.Log($"Armas instaladas: {weapons.Length}");
     }
 
     private void Update()
@@ -48,10 +47,13 @@ public class VehicleWeaponController : MonoBehaviour
             playerHealth == null ||
             playerHealth.IsDead ||
             battleCamera == null ||
-            aimAction == null ||
-            fireAction == null ||
+            aimAction?.action == null ||
+            fireAction?.action == null ||
             weapons == null)
+        {
+            StopAllLasers();
             return;
+        }
 
         Vector2 screenPosition =
             aimAction.action.ReadValue<Vector2>();
@@ -68,17 +70,33 @@ public class VehicleWeaponController : MonoBehaviour
                 )
             );
 
-        foreach (ProjectileWeapon weapon in weapons)
+        foreach (var weapon in weapons)
         {
             weapon.AimAt(worldPosition);
         }
 
-        if (!fireAction.action.IsPressed())
+        bool isFiring = fireAction.action.IsPressed();
+        if(isFiring)
+        {
+            foreach (var weapon in weapons)
+            {
+                weapon.TryFire();
+            }
+            return;
+        }
+        
+        StopAllLasers();
+    }
+
+    private void StopAllLasers()
+    {
+        if (weapons == null)
             return;
 
-        foreach (ProjectileWeapon weapon in weapons)
+        foreach (WeaponBase weapon in weapons)
         {
-            weapon.TryFire(playerHealth);
+            if (weapon is LaserWeapon laser)
+                laser.Stop();
         }
     }
 }

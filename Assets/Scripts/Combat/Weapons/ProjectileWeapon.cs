@@ -1,15 +1,8 @@
 ﻿
 using UnityEngine;
 
-public class ProjectileWeapon : MonoBehaviour
+public class ProjectileWeapon : WeaponBase
 {
-    [Header("Aiming")]
-    [SerializeField]
-    private Transform aimingPivot;
-
-    [SerializeField]
-    private Transform muzzle;
-
     [Header("Projectile")]
     [SerializeField]
     private BulletProjectile projectilePrefab;
@@ -26,34 +19,14 @@ public class ProjectileWeapon : MonoBehaviour
 
     private float nextShotTime;
 
-    public void AimAt(Vector2 targetPosition)
-    {
-        if (aimingPivot == null)
-            return;
-
-        Vector2 direction =
-            targetPosition - (Vector2)aimingPivot.position;
-
-        if (direction.sqrMagnitude < 0.0001f)
-            return;
-
-        float angle = Mathf.Atan2(
-            direction.y,
-            direction.x
-        ) * Mathf.Rad2Deg;
-
-        aimingPivot.rotation =
-            Quaternion.Euler(0f, 0f, angle);
-    }
-
-    public void TryFire(Health owner)
+    public override void TryFire()
     {
         if (projectilePrefab == null ||
             muzzle == null ||
-            owner == null)
+            Owner == null)
             return;
 
-        if (owner.IsDead || Time.timeScale == 0f)
+        if (Owner.IsDead || Time.timeScale == 0f)
             return;
 
         if (Time.time < nextShotTime)
@@ -69,7 +42,7 @@ public class ProjectileWeapon : MonoBehaviour
         );
 
         projectile.Initialize(
-            owner,
+            Owner,
             muzzle.right,
             projectileSpeed,
             damage

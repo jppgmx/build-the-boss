@@ -8,6 +8,7 @@ public class VehicleAssembly : MonoBehaviour
     public int TotalCost { get; private set; }
     public float TotalMass { get; private set; }
     public float MaxHealth { get; private set; }
+    public bool IsValid { get; private set; }
 
     private void Awake()
     {
@@ -21,8 +22,19 @@ public class VehicleAssembly : MonoBehaviour
 
     public bool Recalculate()
     {
+        IsValid = false;
+        TotalCost = 0;
+        TotalMass = 0f;
+        MaxHealth = 0f;
+
         VehiclePart[] parts =
             GetComponentsInChildren<VehiclePart>();
+
+        if (parts.Length == 0)
+        {
+            Debug.LogError("VehicleAssembly: nenhuma peça encontrada.", this);
+            return false;
+        }
 
         int cost = 0;
         float mass = 0f;
@@ -42,14 +54,29 @@ public class VehicleAssembly : MonoBehaviour
                 return false;
             }
 
+            if (definition.Mass <= 0f ||
+                float.IsNaN(definition.Mass) ||
+                float.IsInfinity(definition.Mass) ||
+                definition.HealthBonus < 0f ||
+                float.IsNaN(definition.HealthBonus) ||
+                float.IsInfinity(definition.HealthBonus))
+            {
+                Debug.LogError($"Atributos inválidos na peça {part.name}.", part);
+                return false;
+            }
+
             cost += definition.Cost;
             mass += definition.Mass;
             health += definition.HealthBonus;
         }
 
-        if (mass <= 0f)
+        if (mass <= 0f || float.IsInfinity(mass) ||
+            health <= 0f || float.IsInfinity(health))
         {
-            Debug.LogError("Máquina sem massa válida.");
+            Debug.LogError(
+                "VehicleAssembly: massa ou resistência total inválida.",
+                this
+            );
             return false;
         }
 
@@ -61,6 +88,7 @@ public class VehicleAssembly : MonoBehaviour
         body.mass = TotalMass;
 
         RecalculateCenterOfMass(parts);
+        IsValid = true;
 
         Debug.Log(
             $"Custo: {TotalCost} | " +

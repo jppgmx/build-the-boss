@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 2280449042490946182}
   - component: {fileID: 3956827316837224812}
   - component: {fileID: -606961283226158653}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Thruster
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -166,6 +166,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4777f0cd1bb228d458035531b8760691, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  thrustForce: 120
 --- !u!1 &9104409428049205820
 GameObject:
   m_ObjectHideFlags: 0
@@ -176,7 +177,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4990223162835427444}
   - component: {fileID: 5672146587240969812}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Square
   m_TagString: Untagged
   m_Icon: {fileID: 0}

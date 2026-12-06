@@ -34,7 +34,7 @@ public class VehicleGrid
                 return false;
             }
 
-            this.rotation = rotation % 4;
+            this.rotation = ((rotation % 4) + 4) % 4;
 
             return true;
         }

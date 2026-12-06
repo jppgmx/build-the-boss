@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 1700619955208271857}
   - component: {fileID: 3663806263498525662}
   - component: {fileID: 6118181725265141262}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Armor
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -18,6 +18,12 @@ public class HealthBarHitFeedback : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip hitSound;
 
+    [Header("Audio Timing")]
+    [SerializeField, Min(0f)]
+    private float minHitSoundInterval = 0.15f;
+
+    private float nextHitSoundTime;
+
     private void Awake()
     {
         if (hitFlash != null)
@@ -53,7 +59,11 @@ public class HealthBarHitFeedback : MonoBehaviour
         if (hitFlash != null)
             hitFlash.alpha = flashOpacity;
 
-        if (audioSource != null && hitSound != null)
+        if (audioSource != null && hitSound != null &&
+            Time.unscaledTime >= nextHitSoundTime)
+        {
             audioSource.PlayOneShot(hitSound);
+            nextHitSoundTime = Time.unscaledTime + minHitSoundInterval;
+        }
     }
 }

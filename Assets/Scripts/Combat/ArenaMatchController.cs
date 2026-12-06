@@ -16,6 +16,7 @@ public class ArenaMatchController : MonoBehaviour
     [SerializeField] private Health playerHealth;
     [SerializeField] private Health heroHealth;
     [SerializeField] private VehicleAssembly vehicleAssembly;
+    [SerializeField] private ArenaVehicleBuilder vehicleBuilder;
 
     [Header("HUD")]
     [SerializeField] private Slider playerHealthBar;
@@ -54,9 +55,27 @@ public class ArenaMatchController : MonoBehaviour
         Time.timeScale = 1f;
         resultPanel.SetActive(false);
 
-        // Aguarda o Start do VehicleAssembly concluir
-        // o cálculo dos atributos da máquina.
+        // Aguarda o Start do VehicleAssembly concluir o cálculo.
         yield return null;
+
+        // Evita exigir uma referência manual nova no Inspector.
+        if (vehicleBuilder == null)
+            vehicleBuilder = vehicleAssembly.GetComponent<ArenaVehicleBuilder>();
+
+        if (BattleSession.Grid != null &&
+            (vehicleBuilder == null || !vehicleBuilder.BuildSucceeded))
+        {
+            AbortBattle("Não foi possível reconstruir a máquina na Arena.");
+            yield break;
+        }
+
+        // Sem BattleSession.Grid, a Arena ainda pode ser testada diretamente
+        // com componentes previamente colocados na cena.
+        if (!vehicleAssembly.IsValid || vehicleAssembly.MaxHealth <= 0f)
+        {
+            AbortBattle("A montagem está com atributos inválidos.");
+            yield break;
+        }
 
         playerHealth.SetMaxHealth(
             vehicleAssembly.MaxHealth
@@ -69,6 +88,19 @@ public class ArenaMatchController : MonoBehaviour
         heroHealth.Died += OnHeroDied;
 
         RefreshHealthBars(playerHealth);
+    }
+
+    private void AbortBattle(string reason)
+    {
+        Debug.LogError($"ArenaMatchController: {reason}", this);
+
+        finished = true;
+        if (pauseController != null)
+            pauseController.CloseForResult();
+
+        resultText.text = $"ERRO NA BATALHA! {reason} Volte à oficina.";
+        resultPanel.SetActive(true);
+        Time.timeScale = 0f;
     }
 
     private void RefreshHealthBars(Health source)

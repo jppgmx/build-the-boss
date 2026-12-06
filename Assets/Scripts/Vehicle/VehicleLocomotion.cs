@@ -70,24 +70,8 @@ public class VehicleLocomotion : MonoBehaviour
     {
         ApplyWheelForces();
         ApplyThrusterForces();
-#if UNITY_EDITOR
-        if (Time.frameCount % 30 == 0)
-        {
-            int grounded = 0;
-
-            foreach (var wheel in wheels)
-            {
-                if (wheel.IsGrounded(groundLayers))
-                    grounded++;
-            }
-
-            Debug.Log(
-                $"Rodas apoiadas: {grounded}/{wheels.Length} | " +
-                $"Velocidade X: {body.linearVelocity.x:F2} | " +
-                $"Rotação: {body.rotation:F1}"
-            );
-        }
-#endif
+        // Para inspecionar os contatos das rodas, use o depurador
+        // ou logs temporários no Editor em vez de registrar a cada frame.
     }
 
 

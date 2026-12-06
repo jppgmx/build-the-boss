@@ -27,6 +27,7 @@ public class VehicleWeaponController : MonoBehaviour
 
     private void OnDisable()
     {
+        StopAllLasers();
         aimAction?.action?.Disable();
         fireAction?.action?.Disable();
     }
@@ -42,18 +43,17 @@ public class VehicleWeaponController : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale == 0f)
+        if (Time.timeScale == 0f ||
+            playerHealth == null ||
+            playerHealth.IsDead ||
+            battleCamera == null ||
+            aimAction?.action == null ||
+            fireAction?.action == null ||
+            weapons == null)
         {
             StopAllLasers();
             return;
         }
-        else if (playerHealth == null ||
-                playerHealth.IsDead ||
-                battleCamera == null ||
-                aimAction == null ||
-                fireAction == null ||
-                weapons == null)
-            return;
 
         Vector2 screenPosition =
             aimAction.action.ReadValue<Vector2>();
@@ -90,12 +90,13 @@ public class VehicleWeaponController : MonoBehaviour
 
     private void StopAllLasers()
     {
-        foreach (var weapon in weapons)
+        if (weapons == null)
+            return;
+
+        foreach (WeaponBase weapon in weapons)
         {
             if (weapon is LaserWeapon laser)
-            {
                 laser.Stop();
-            }
         }
     }
 }

@@ -48,9 +48,6 @@ public class BulletProjectile : MonoBehaviour
         }
 
         body.gravityScale = 0f;
-        body.linearVelocity =
-            direction.normalized * projectileSpeed;
-
         Vector2 flightDirection = direction.normalized;
 
         float angle = Mathf.Atan2(

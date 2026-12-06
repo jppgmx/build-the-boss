@@ -8,16 +8,20 @@ public class ArenaVehicleBuilder : MonoBehaviour
 
     [SerializeField] private VehiclePart[] partPrefabs;
 
-    [SerializeField] private float cellSize = 1f;
+    [SerializeField, Min(0.01f)] private float cellSize = 1f;
+
+    public bool BuildSucceeded { get; private set; }
 
     private void Awake()
     {
+        BuildSucceeded = false;
         VehicleGrid grid = BattleSession.Grid;
 
+        // Abrir Arena diretamente no Editor continua permitido para testes.
         if (grid == null)
             return;
 
-        Build(grid);
+        BuildSucceeded = Build(grid);
     }
 
     private VehiclePart FindPrefab(VehiclePartDefinition definition)
@@ -31,8 +35,18 @@ public class ArenaVehicleBuilder : MonoBehaviour
         return null;
     }
 
-    private void Build(VehicleGrid grid)
+    private bool Build(VehicleGrid grid)
     {
+        if (grid == null || componentsRoot == null ||
+            partPrefabs == null || cellSize <= 0f)
+        {
+            Debug.LogError(
+                "ArenaVehicleBuilder: referências ou escala inválidas.",
+                this
+            );
+            return false;
+        }
+
         var modules = new List<(Vector2Int position, VehiclePart prefab)>();
 
         // Localizar todos os prefabs necessários.
@@ -53,14 +67,20 @@ public class ArenaVehicleBuilder : MonoBehaviour
                         $"Prefab não encontrado: {definition.name}"
                     );
 
-                    return;
+                    return false;
                 }
 
                 modules.Add((position, prefab));
             }
         }
 
-        // Remover a montagem provisória da Arena.
+        if (modules.Count == 0)
+        {
+            Debug.LogError("ArenaVehicleBuilder: montagem vazia.", this);
+            return false;
+        }
+
+        // Remover a montagem provisória somente após validar todos os prefabs.
         foreach (Transform child in componentsRoot)
         {
             child.gameObject.SetActive(false);
@@ -90,5 +110,7 @@ public class ArenaVehicleBuilder : MonoBehaviour
                 grid.GetRotationSteps(module.position) * 90f
             );
         }
+
+        return true;
     }
 }

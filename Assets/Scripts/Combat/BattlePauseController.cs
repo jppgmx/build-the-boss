@@ -25,7 +25,7 @@ public class BattlePauseController : MonoBehaviour
     private void Awake()
     {
         if (pauseOverlay == null ||
-            pauseAction == null ||
+            pauseAction?.action == null ||
             resultOverlay == null)
         {
             Debug.LogError(
@@ -43,7 +43,7 @@ public class BattlePauseController : MonoBehaviour
 
     private void OnEnable()
     {
-        if (pauseAction == null)
+        if (pauseAction?.action == null)
             return;
 
         pauseAction.action.performed += OnPausePressed;
@@ -52,7 +52,7 @@ public class BattlePauseController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (pauseAction == null)
+        if (pauseAction?.action == null)
             return;
 
         pauseAction.action.performed -= OnPausePressed;

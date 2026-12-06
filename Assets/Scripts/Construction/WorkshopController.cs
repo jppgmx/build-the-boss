@@ -42,6 +42,19 @@ public class WorkshopController : MonoBehaviour
 
     private void OnEnable()
     {
+        if (pointAction?.action == null ||
+            placeAction?.action == null ||
+            removeAction?.action == null ||
+            rotateAction?.action == null)
+        {
+            Debug.LogError(
+                "WorkshopController: configure todas as Input Actions.",
+                this
+            );
+            enabled = false;
+            return;
+        }
+
         pointAction.action.Enable();
         placeAction.action.Enable();
         removeAction.action.Enable();
@@ -50,14 +63,27 @@ public class WorkshopController : MonoBehaviour
 
     private void OnDisable()
     {
-        pointAction.action.Disable();
-        placeAction.action.Disable();
-        removeAction.action.Disable();
-        rotateAction.action.Disable();
+        pointAction?.action?.Disable();
+        placeAction?.action?.Disable();
+        removeAction?.action?.Disable();
+        rotateAction?.action?.Disable();
     }
 
     private void Start()
     {
+        if (view == null || workshopCamera == null ||
+            cabin == null || structure == null ||
+            budgetText == null || selectedPartText == null ||
+            statusText == null)
+        {
+            Debug.LogError(
+                "WorkshopController: referências obrigatórias ausentes.",
+                this
+            );
+            enabled = false;
+            return;
+        }
+
         grid = BattleSession.Grid;
 
         if (grid == null)

@@ -1017,7 +1017,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.39215687, g: 0.45490196, b: 0.54509807, a: 1}
@@ -1812,7 +1812,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.39215687, g: 0.45490196, b: 0.54509807, a: 1}
@@ -2426,7 +2426,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.39215687, g: 0.45490196, b: 0.54509807, a: 1}
@@ -4047,7 +4047,7 @@ MonoBehaviour:
   thrustAction: {fileID: -6890340083308407711, guid: 37e9e985b4a88f9449652b49c75982c8, type: 3}
   groundLayers:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 192
   maxWheelSpeed: 6
   brakeForcePerWheel: 75
   stopThreshold: 0.05
@@ -4375,7 +4375,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.39215687, g: 0.45490196, b: 0.54509807, a: 1}

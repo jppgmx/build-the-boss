@@ -31,6 +31,10 @@ public class WorkshopController : MonoBehaviour
     [SerializeField] private TMP_Text statusText;
     [SerializeField] private GraphicRaycaster uiRaycaster;
 
+    [Header("Instructions")]
+    [SerializeField] private InstructionsPopup instructionsPopup;
+
+    [Header("Controls")]
     [SerializeField] private InputActionReference pointAction;
     [SerializeField] private InputActionReference placeAction;
     [SerializeField] private InputActionReference removeAction;
@@ -132,6 +136,12 @@ public class WorkshopController : MonoBehaviour
     {
         if (grid == null)
             return;
+
+        if (instructionsPopup != null && instructionsPopup.IsOpen)
+        {
+            view.HidePreview();
+            return;
+        }
 
         if (rotateAction.action.WasPressedThisFrame())
             RotateSelected();

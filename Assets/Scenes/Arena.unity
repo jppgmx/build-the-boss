@@ -741,7 +741,7 @@ Transform:
   m_GameObject: {fileID: 151128744}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.04, y: 7.9, z: 0}
+  m_LocalPosition: {x: 0.04, y: 8, z: 0}
   m_LocalScale: {x: 35, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1511,8 +1511,8 @@ Transform:
   m_GameObject: {fileID: 367156671}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -16.6, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 15, z: 1}
+  m_LocalPosition: {x: -15.9, y: 0, z: 0}
+  m_LocalScale: {x: 2, y: 15, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1931043824}
@@ -1988,8 +1988,8 @@ Transform:
   m_GameObject: {fileID: 477478001}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16.6, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 15, z: 1}
+  m_LocalPosition: {x: 15.9, y: 0, z: 0}
+  m_LocalScale: {x: 2, y: 15, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1931043824}
@@ -3719,6 +3719,7 @@ GameObject:
   - component: {fileID: 1256655024}
   - component: {fileID: 1256655023}
   - component: {fileID: 1256655026}
+  - component: {fileID: 1256655027}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -3769,7 +3770,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 7.4
+  orthographic size: 7.5
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -3844,6 +3845,20 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &1256655027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1256655022}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07406fdda6858f44da19fb892d715160, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FixedArenaAspect
+  targetAspect: 2
+  orthographicSize: 7.5
 --- !u!1 &1259266197
 GameObject:
   m_ObjectHideFlags: 0
@@ -5002,7 +5017,7 @@ Transform:
   m_GameObject: {fileID: 1709901219}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -7, z: 0}
+  m_LocalPosition: {x: 0, y: -7.2, z: 0}
   m_LocalScale: {x: 35, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

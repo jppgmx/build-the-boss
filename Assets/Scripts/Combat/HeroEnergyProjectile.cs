@@ -59,8 +59,15 @@ public class HeroEnergyProjectile : MonoBehaviour
 
         Health target = other.GetComponentInParent<Health>();
 
-        if (target == owner)
+        if (target != null && target == owner)
             return;
+
+        // Tratamento especial para plataformas.
+        if (other.gameObject.layer == LayerMask.NameToLayer("Platform"))
+        {
+            if (body.linearVelocity.y >= -0.01f)
+                return;
+        }
 
         hasHit = true;
 

@@ -261,7 +261,7 @@ MonoBehaviour:
   aimingPivot: {fileID: 3778738533428518762}
   muzzle: {fileID: 1072516234279498773}
   beam: {fileID: 7033494603895311445}
-  maxRange: 6
+  maxRange: 10
   damagePerSecond: 20
   collisionMask:
     serializedVersion: 2

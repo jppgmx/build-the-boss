@@ -32,10 +32,14 @@ public class LaserWeapon : WeaponBase
         beam.enabled = false;
     }
 
+
     public override void TryFire()
     {
         if (beam == null || muzzle == null)
+        {
+            Stop();
             return;
+        }
 
         if (Owner == null ||
             Owner.IsDead ||
@@ -46,17 +50,39 @@ public class LaserWeapon : WeaponBase
         }
 
         Vector2 origin = muzzle.position;
-        Vector2 direction = muzzle.right;
+        Vector2 direction = ((Vector2)muzzle.right).normalized;
 
-        // Ponto final quando não há obstáculos.
-        Vector2 endPoint =
-            origin + direction * maxRange;
+        // Alcance máximo quando não existe obstáculo.
+        Vector2 endPoint = origin + direction * maxRange;
 
+        // Máscara de colisão configurada no Inspector.
+        int mask = collisionMask.value;
+
+        // Garante que o herói seja considerado pelo raycast.
+        int heroLayer = LayerMask.NameToLayer("Hero");
+
+        if (heroLayer >= 0)
+        {
+            mask |= 1 << heroLayer;
+        }
+
+        // Identifica a Layer das plataformas.
+        int platformLayer = LayerMask.NameToLayer("Platform");
+
+        // Ignora plataformas se o laser estiver
+        // apontando para cima ou horizontalmente.
+        if (platformLayer >= 0 && direction.y >= -0.01f)
+        {
+            mask &= ~(1 << platformLayer);
+        }
+
+        // O Raycast encontra o primeiro obstáculo
+        // permitido pela máscara dinâmica.
         RaycastHit2D hit = Physics2D.Raycast(
             origin,
             direction,
             maxRange,
-            collisionMask
+            mask
         );
 
         if (hit.collider != null)
@@ -64,9 +90,12 @@ public class LaserWeapon : WeaponBase
             // Interrompe o feixe no primeiro impacto.
             endPoint = hit.point;
 
+            // Verifica se o objeto atingido possui vida.
             Health target =
                 hit.collider.GetComponentInParent<Health>();
 
+            // Aplica dano somente a um alvo diferente
+            // do proprietário do laser.
             if (target != null && target != Owner)
             {
                 target.TakeDamage(
@@ -75,9 +104,18 @@ public class LaserWeapon : WeaponBase
             }
         }
 
+        // Atualiza a representação visual.
         beam.enabled = true;
 
-        beam.SetPosition(0, muzzle.position);
+        beam.SetPosition(
+            0,
+            new Vector3(
+                origin.x,
+                origin.y,
+                muzzle.position.z
+            )
+        );
+
         beam.SetPosition(
             1,
             new Vector3(
@@ -87,6 +125,7 @@ public class LaserWeapon : WeaponBase
             )
         );
     }
+
 
     public void Stop()
     {

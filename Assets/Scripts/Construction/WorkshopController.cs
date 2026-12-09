@@ -13,9 +13,11 @@ public class WorkshopController : MonoBehaviour
     [SerializeField] private int height = 5;
     [SerializeField] private int budget = 100;
 
-    [Header("Parts")]
+    [Header("Initial Parts")]
     [SerializeField] private VehiclePartDefinition cabin;
     [SerializeField] private VehiclePartDefinition structure;
+    [SerializeField] private VehiclePartDefinition wheel;
+    [SerializeField] private VehiclePartDefinition weapon;
 
     [Header("View")]
     [SerializeField] private WorkshopGridView view;
@@ -29,6 +31,10 @@ public class WorkshopController : MonoBehaviour
     [SerializeField] private TMP_Text statusText;
     [SerializeField] private GraphicRaycaster uiRaycaster;
 
+    [Header("Instructions")]
+    [SerializeField] private InstructionsPopup instructionsPopup;
+
+    [Header("Controls")]
     [SerializeField] private InputActionReference pointAction;
     [SerializeField] private InputActionReference placeAction;
     [SerializeField] private InputActionReference removeAction;
@@ -103,7 +109,19 @@ public class WorkshopController : MonoBehaviour
 
             grid.TryPlace(
                 new Vector2Int(4, 2),
-                structure,
+                weapon,
+                out _
+            );
+
+            grid.TryPlace(
+                new Vector2Int(2, 1),
+                wheel,
+                out _
+            );
+
+            grid.TryPlace(
+                new Vector2Int(4, 1),
+                wheel,
                 out _
             );
         }
@@ -118,6 +136,12 @@ public class WorkshopController : MonoBehaviour
     {
         if (grid == null)
             return;
+
+        if (instructionsPopup != null && instructionsPopup.IsOpen)
+        {
+            view.HidePreview();
+            return;
+        }
 
         if (rotateAction.action.WasPressedThisFrame())
             RotateSelected();

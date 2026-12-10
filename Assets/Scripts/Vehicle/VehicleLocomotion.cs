@@ -1,4 +1,5 @@
 
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,17 +13,21 @@ public class VehicleLocomotion : MonoBehaviour
     [Header("Physics")]
     [SerializeField] private LayerMask groundLayers;
     [SerializeField, Min(0f)] private float maxWheelSpeed = 6f;
+    [SerializeField, Min(0.01f)] private float accelerationResponseTime = 0.2f;
 
     [Header("Braking")]
     [SerializeField, Min(0f)]
-    private float brakeForcePerWheel = 75f;
+    private float brakeForcePerWheel = 35f;
+
+    [SerializeField, Min(0.01f)]
+    private float brakeResponseTime = 0.25f;
 
     [SerializeField, Min(0f)]
     private float stopThreshold = 0.05f;
 
     private Rigidbody2D body;
-    private WheelModule[] wheels;
-    private ThrusterModule[] thrusters;
+    private WheelModule[] wheels = Array.Empty<WheelModule>();
+    private ThrusterModule[] thrusters = Array.Empty<ThrusterModule>();
 
     private float moveInput;
     private bool thrustInput;
@@ -58,12 +63,14 @@ public class VehicleLocomotion : MonoBehaviour
 
     private void Update()
     {
-        moveInput = moveAction != null
+        moveInput = moveAction?.action != null
             ? moveAction.action.ReadValue<float>()
             : 0f;
 
-        thrustInput = thrustAction != null &&
+        thrustInput = thrustAction?.action != null &&
             thrustAction.action.IsPressed();
+
+        UpdateWheelVisuals();
     }
 
     private void FixedUpdate()
@@ -74,6 +81,22 @@ public class VehicleLocomotion : MonoBehaviour
         // ou logs temporários no Editor em vez de registrar a cada frame.
     }
 
+    private void UpdateWheelVisuals()
+    {
+        if (wheels == null || body == null)
+            return;
+
+        float velocityX = body.linearVelocity.x;
+        float deltaTime = Time.deltaTime;
+
+        foreach (WheelModule wheel in wheels)
+        {
+            if (wheel != null)
+            {
+                wheel.UpdateVisualSpin(velocityX, moveInput, deltaTime);
+            }
+        }
+    }
 
     private void ApplyWheelForces()
     {
@@ -82,7 +105,7 @@ public class VehicleLocomotion : MonoBehaviour
 
         foreach (WheelModule wheel in wheels)
         {
-            if (!wheel.IsGrounded(groundLayers))
+            if (wheel == null || !wheel.IsGrounded(groundLayers))
                 continue;
 
             groundedWheels++;
@@ -93,34 +116,45 @@ public class VehicleLocomotion : MonoBehaviour
         if (groundedWheels == 0)
             return;
 
-        // O jogador está acelerando.
+        float velocityX = body.linearVelocity.x;
+
+        // O jogador está acelerando ou invertendo a direção.
         if (!Mathf.Approximately(moveInput, 0f))
         {
-            if (body.linearVelocity.x * moveInput
-                >= maxWheelSpeed)
+            // Preserva velocidades extras vindas de propulsores ou impactos na mesma direção.
+            if (velocityX * moveInput >= maxWheelSpeed)
                 return;
 
-            Vector2 force = Vector2.right *
-                            (moveInput * totalDriveForce);
+            float targetSpeed = moveInput * maxWheelSpeed;
+            float velocityError = targetSpeed - velocityX;
+            float responseTime = Mathf.Max(
+                accelerationResponseTime,
+                Time.fixedDeltaTime
+            );
 
-            body.AddForce(force, ForceMode2D.Force);
+            float desiredForce = body.mass * velocityError / responseTime;
+            float appliedForce = Mathf.Clamp(
+                desiredForce,
+                -totalDriveForce,
+                totalDriveForce
+            );
+
+            body.AddForce(Vector2.right * appliedForce, ForceMode2D.Force);
             return;
         }
 
-        // O jogador soltou o controle: aplicar frenagem.
-        float velocityX = body.linearVelocity.x;
-
+        // O jogador soltou o controle: aplicar frenagem suave proporcional.
         if (Mathf.Abs(velocityX) < stopThreshold)
             return;
 
-        float idealBrakeForce =
-            -body.mass * velocityX / Time.fixedDeltaTime;
+        float brakeTime = Mathf.Max(brakeResponseTime, Time.fixedDeltaTime);
+        float desiredBrakeForce = -body.mass * velocityX / brakeTime;
 
         float maxBrakeForce =
             brakeForcePerWheel * groundedWheels;
 
         float appliedBrakeForce = Mathf.Clamp(
-            idealBrakeForce,
+            desiredBrakeForce,
             -maxBrakeForce,
             maxBrakeForce
         );
@@ -138,6 +172,9 @@ public class VehicleLocomotion : MonoBehaviour
 
         foreach (ThrusterModule thruster in thrusters)
         {
+            if (thruster == null)
+                continue;
+
             Vector2 force =
                 thruster.Direction * thruster.ThrustForce;
 

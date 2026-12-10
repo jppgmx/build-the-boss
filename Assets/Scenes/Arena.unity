@@ -3942,7 +3942,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1271593427}
   - component: {fileID: 1271593426}
-  - component: {fileID: 1271593428}
   - component: {fileID: 1271593429}
   - component: {fileID: 1271593430}
   - component: {fileID: 1271593431}
@@ -3978,10 +3977,10 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_SleepingMode: 1
   m_CollisionDetection: 1
-  m_Constraints: 4
+  m_Constraints: 0
 --- !u!4 &1271593427
 Transform:
   m_ObjectHideFlags: 0
@@ -3998,20 +3997,6 @@ Transform:
   - {fileID: 1201945428}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1271593428
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1271593425}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5556fcc08ba5f15459a33630aa190334, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VehicleMovement
-  moveAction: {fileID: 377711457338104042, guid: 37e9e985b4a88f9449652b49c75982c8, type: 3}
-  moveSpeed: 5
 --- !u!114 &1271593429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4065,7 +4050,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 192
   maxWheelSpeed: 6
-  brakeForcePerWheel: 75
+  accelerationResponseTime: 0.2
+  brakeForcePerWheel: 35
+  brakeResponseTime: 0.25
   stopThreshold: 0.05
 --- !u!114 &1271593432
 MonoBehaviour:

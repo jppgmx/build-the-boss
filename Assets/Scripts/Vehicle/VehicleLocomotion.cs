@@ -59,6 +59,7 @@ public class VehicleLocomotion : MonoBehaviour
     {
         moveAction?.action?.Disable();
         thrustAction?.action?.Disable();
+        UpdateThrusterVisuals(false);
     }
 
     private void Update()
@@ -71,6 +72,7 @@ public class VehicleLocomotion : MonoBehaviour
             thrustAction.action.IsPressed();
 
         UpdateWheelVisuals();
+        UpdateThrusterVisuals(thrustInput);
     }
 
     private void FixedUpdate()
@@ -94,6 +96,20 @@ public class VehicleLocomotion : MonoBehaviour
             if (wheel != null)
             {
                 wheel.UpdateVisualSpin(velocityX, moveInput, deltaTime);
+            }
+        }
+    }
+
+    private void UpdateThrusterVisuals(bool active)
+    {
+        if (thrusters == null)
+            return;
+
+        foreach (ThrusterModule thruster in thrusters)
+        {
+            if (thruster != null)
+            {
+                thruster.SetThrustVisual(active);
             }
         }
     }

@@ -208,7 +208,13 @@ public class VehicleGrid
         var queue = new Queue<Vector2Int>();
 
         visited.Add(CabinPosition);
-        queue.Enqueue(CabinPosition);
+
+        if (parts.TryGetValue(CabinPosition, out var cabinData) &&
+            cabinData.Definition != null &&
+            cabinData.Definition.CanSupportOtherParts)
+        {
+            queue.Enqueue(CabinPosition);
+        }
 
         while (queue.Count > 0)
         {
@@ -218,22 +224,64 @@ public class VehicleGrid
             {
                 Vector2Int neighbor = current + direction;
 
-                if (!IsOccupied(neighbor))
+                if (!parts.TryGetValue(neighbor, out var neighborData))
                     continue;
 
                 if (visited.Contains(neighbor))
                     continue;
 
                 visited.Add(neighbor);
-                queue.Enqueue(neighbor);
+
+                // Apenas blocos normais (cabine, estrutura, blindagem e armas)
+                // propagam conexão; rodas e propulsores são peças terminais.
+                if (neighborData.Definition != null &&
+                    neighborData.Definition.CanSupportOtherParts)
+                {
+                    queue.Enqueue(neighbor);
+                }
             }
         }
 
         if (visited.Count != parts.Count)
         {
+            bool hasInvalidTerminalConnection = false;
+
+            foreach (var entry in parts)
+            {
+                if (visited.Contains(entry.Key))
+                    continue;
+
+                foreach (Vector2Int direction in Directions)
+                {
+                    Vector2Int neighbor = entry.Key + direction;
+
+                    if (!parts.TryGetValue(neighbor, out var neighborData))
+                        continue;
+
+                    if (visited.Contains(neighbor) &&
+                        neighborData.Definition != null &&
+                        !neighborData.Definition.CanSupportOtherParts)
+                    {
+                        hasInvalidTerminalConnection = true;
+                        break;
+                    }
+                }
+
+                if (hasInvalidTerminalConnection)
+                    break;
+            }
+
+            if (hasInvalidTerminalConnection)
+            {
+                error = "Rodas e propulsores só podem se conectar a blocos normais (cabine, estrutura, blindagem ou armas).";
+                return false;
+            }
+
             int disconnected = parts.Count - visited.Count;
 
-            error = $"Existem {disconnected} peças desconectadas.";
+            error = disconnected == 1
+                ? "Existe 1 peça desconectada."
+                : $"Existem {disconnected} peças desconectadas.";
 
             return false;
         }

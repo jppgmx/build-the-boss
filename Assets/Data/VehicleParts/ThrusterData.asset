@@ -18,3 +18,4 @@ MonoBehaviour:
   mass: 1
   healthBonus: 10
   canRotate: 1
+  isTerminalAttachment: 1

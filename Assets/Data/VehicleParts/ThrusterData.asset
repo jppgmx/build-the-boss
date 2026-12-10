@@ -19,3 +19,4 @@ MonoBehaviour:
   healthBonus: 10
   canRotate: 1
   isTerminalAttachment: 1
+  attachOnlyInFacingDirection: 1

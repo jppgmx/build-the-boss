@@ -15,6 +15,7 @@ public class VehiclePartDefinition : ScriptableObject
     [SerializeField, Min(0)] private float healthBonus;
     [SerializeField] private bool canRotate;
     [SerializeField] private bool isTerminalAttachment;
+    [SerializeField] private bool attachOnlyInFacingDirection;
 
     public string DisplayName => displayName;
     public VehiclePartType PartType => partType;
@@ -23,5 +24,6 @@ public class VehiclePartDefinition : ScriptableObject
     public float HealthBonus => healthBonus;
     public bool CanRotate => canRotate;
     public bool IsTerminalAttachment => isTerminalAttachment;
+    public bool AttachOnlyInFacingDirection => attachOnlyInFacingDirection;
     public bool CanSupportOtherParts => !isTerminalAttachment;
 }

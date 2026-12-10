@@ -230,6 +230,18 @@ public class VehicleGrid
                 if (visited.Contains(neighbor))
                     continue;
 
+                // Peças como o propulsor só se conectam pelo bloco na direção
+                // para a qual estão apontando (lado de encaixe mostrado na preview).
+                if (neighborData.Definition != null &&
+                    neighborData.Definition.AttachOnlyInFacingDirection)
+                {
+                    Vector2Int requiredSupport =
+                        neighbor + RotationToDirection(neighborData.Rotation);
+
+                    if (requiredSupport != current)
+                        continue;
+                }
+
                 visited.Add(neighbor);
 
                 // Apenas blocos normais (cabine, estrutura, blindagem e armas)
@@ -244,12 +256,29 @@ public class VehicleGrid
 
         if (visited.Count != parts.Count)
         {
+            bool hasInvalidDirectionalAttachment = false;
             bool hasInvalidTerminalConnection = false;
 
             foreach (var entry in parts)
             {
                 if (visited.Contains(entry.Key))
                     continue;
+
+                if (entry.Value.Definition != null &&
+                    entry.Value.Definition.AttachOnlyInFacingDirection)
+                {
+                    Vector2Int requiredSupport =
+                        entry.Key + RotationToDirection(entry.Value.Rotation);
+
+                    if (!parts.TryGetValue(requiredSupport, out var supportData) ||
+                        supportData.Definition == null ||
+                        !supportData.Definition.CanSupportOtherParts ||
+                        HasVisitedNeighbor(entry.Key, visited))
+                    {
+                        hasInvalidDirectionalAttachment = true;
+                        break;
+                    }
+                }
 
                 foreach (Vector2Int direction in Directions)
                 {
@@ -266,9 +295,12 @@ public class VehicleGrid
                         break;
                     }
                 }
+            }
 
-                if (hasInvalidTerminalConnection)
-                    break;
+            if (hasInvalidDirectionalAttachment)
+            {
+                error = "A direção do propulsor deve apontar para um bloco normal conectado (cabine, estrutura, blindagem ou arma).";
+                return false;
             }
 
             if (hasInvalidTerminalConnection)
@@ -287,6 +319,32 @@ public class VehicleGrid
         }
 
         return true;
+    }
+
+    private bool HasVisitedNeighbor(
+        Vector2Int position,
+        HashSet<Vector2Int> visited)
+    {
+        foreach (Vector2Int direction in Directions)
+        {
+            if (visited.Contains(position + direction))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static Vector2Int RotationToDirection(int rotationSteps)
+    {
+        int normalized = ((rotationSteps % 4) + 4) % 4;
+
+        return normalized switch
+        {
+            0 => Vector2Int.right,
+            1 => Vector2Int.up,
+            2 => Vector2Int.left,
+            _ => Vector2Int.down
+        };
     }
 
     public int GetRotationSteps(Vector2Int position)

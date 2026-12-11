@@ -40,6 +40,9 @@ public class WorkshopController : MonoBehaviour
     [SerializeField] private InputActionReference removeAction;
     [SerializeField] private InputActionReference rotateAction;
 
+    [Header("Scenes")]
+    [SerializeField] private string mainMenuScene = "MainMenu";
+
     private readonly List<RaycastResult> uiResults =
         new List<RaycastResult>();
     private VehicleGrid grid;
@@ -212,6 +215,18 @@ public class WorkshopController : MonoBehaviour
         BattleSession.SetGrid(grid);
 
         SceneManager.LoadScene("Arena");
+    }
+
+    public void ReturnToMainMenu()
+    {
+        BattleSession.Clear();
+        Time.timeScale = 1f;
+
+        string targetScene = string.IsNullOrWhiteSpace(mainMenuScene)
+            ? "MainMenu"
+            : mainMenuScene;
+
+        SceneManager.LoadScene(targetScene);
     }
 
     private void RotateSelected()

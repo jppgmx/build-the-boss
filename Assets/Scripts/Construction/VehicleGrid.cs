@@ -208,7 +208,13 @@ public class VehicleGrid
         var queue = new Queue<Vector2Int>();
 
         visited.Add(CabinPosition);
-        queue.Enqueue(CabinPosition);
+
+        if (parts.TryGetValue(CabinPosition, out var cabinData) &&
+            cabinData.Definition != null &&
+            cabinData.Definition.CanSupportOtherParts)
+        {
+            queue.Enqueue(CabinPosition);
+        }
 
         while (queue.Count > 0)
         {
@@ -218,27 +224,127 @@ public class VehicleGrid
             {
                 Vector2Int neighbor = current + direction;
 
-                if (!IsOccupied(neighbor))
+                if (!parts.TryGetValue(neighbor, out var neighborData))
                     continue;
 
                 if (visited.Contains(neighbor))
                     continue;
 
+                // Peças como o propulsor só se conectam pelo bloco na direção
+                // para a qual estão apontando (lado de encaixe mostrado na preview).
+                if (neighborData.Definition != null &&
+                    neighborData.Definition.AttachOnlyInFacingDirection)
+                {
+                    Vector2Int requiredSupport =
+                        neighbor + RotationToDirection(neighborData.Rotation);
+
+                    if (requiredSupport != current)
+                        continue;
+                }
+
                 visited.Add(neighbor);
-                queue.Enqueue(neighbor);
+
+                // Apenas blocos normais (cabine, estrutura, blindagem e armas)
+                // propagam conexão; rodas e propulsores são peças terminais.
+                if (neighborData.Definition != null &&
+                    neighborData.Definition.CanSupportOtherParts)
+                {
+                    queue.Enqueue(neighbor);
+                }
             }
         }
 
         if (visited.Count != parts.Count)
         {
+            bool hasInvalidDirectionalAttachment = false;
+            bool hasInvalidTerminalConnection = false;
+
+            foreach (var entry in parts)
+            {
+                if (visited.Contains(entry.Key))
+                    continue;
+
+                if (entry.Value.Definition != null &&
+                    entry.Value.Definition.AttachOnlyInFacingDirection)
+                {
+                    Vector2Int requiredSupport =
+                        entry.Key + RotationToDirection(entry.Value.Rotation);
+
+                    if (!parts.TryGetValue(requiredSupport, out var supportData) ||
+                        supportData.Definition == null ||
+                        !supportData.Definition.CanSupportOtherParts ||
+                        HasVisitedNeighbor(entry.Key, visited))
+                    {
+                        hasInvalidDirectionalAttachment = true;
+                        break;
+                    }
+                }
+
+                foreach (Vector2Int direction in Directions)
+                {
+                    Vector2Int neighbor = entry.Key + direction;
+
+                    if (!parts.TryGetValue(neighbor, out var neighborData))
+                        continue;
+
+                    if (visited.Contains(neighbor) &&
+                        neighborData.Definition != null &&
+                        !neighborData.Definition.CanSupportOtherParts)
+                    {
+                        hasInvalidTerminalConnection = true;
+                        break;
+                    }
+                }
+            }
+
+            if (hasInvalidDirectionalAttachment)
+            {
+                error = "A direção do propulsor deve apontar para um bloco normal conectado (cabine, estrutura, blindagem ou arma).";
+                return false;
+            }
+
+            if (hasInvalidTerminalConnection)
+            {
+                error = "Rodas e propulsores só podem se conectar a blocos normais (cabine, estrutura, blindagem ou armas).";
+                return false;
+            }
+
             int disconnected = parts.Count - visited.Count;
 
-            error = $"Existem {disconnected} peças desconectadas.";
+            error = disconnected == 1
+                ? "Existe 1 peça desconectada."
+                : $"Existem {disconnected} peças desconectadas.";
 
             return false;
         }
 
         return true;
+    }
+
+    private bool HasVisitedNeighbor(
+        Vector2Int position,
+        HashSet<Vector2Int> visited)
+    {
+        foreach (Vector2Int direction in Directions)
+        {
+            if (visited.Contains(position + direction))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static Vector2Int RotationToDirection(int rotationSteps)
+    {
+        int normalized = ((rotationSteps % 4) + 4) % 4;
+
+        return normalized switch
+        {
+            0 => Vector2Int.right,
+            1 => Vector2Int.up,
+            2 => Vector2Int.left,
+            _ => Vector2Int.down
+        };
     }
 
     public int GetRotationSteps(Vector2Int position)

@@ -17,3 +17,5 @@ MonoBehaviour:
   cost: 10
   mass: 1
   healthBonus: 10
+  canRotate: 0
+  isTerminalAttachment: 1

@@ -34,6 +34,8 @@ public class ProjectileWeapon : WeaponBase
 
         nextShotTime =
             Time.time + 1f / fireRate;
+        if (audioSource != null && audioClip != null)
+            audioSource.PlayOneShot(audioClip, 1);
 
         BulletProjectile projectile = Instantiate(
             projectilePrefab,

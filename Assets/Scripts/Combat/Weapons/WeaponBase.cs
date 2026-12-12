@@ -12,6 +12,12 @@ public abstract class WeaponBase : MonoBehaviour
     private Health owner_;
     private bool searchedForOwner_;
 
+    [SerializeField]
+    protected AudioSource audioSource;
+
+    [SerializeField]
+    protected AudioClip audioClip;
+
     protected Health Owner
     {
         get

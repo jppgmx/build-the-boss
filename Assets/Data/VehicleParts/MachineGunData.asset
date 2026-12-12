@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VehiclePartDefinition
   displayName: Metralhadora
   partType: 6
+  description: "Alta cad\xEAncia (8/s) com dano menor por tiro (3), ideal para press\xE3o cont\xEDnua."
   cost: 20
   mass: 1
   healthBonus: 20

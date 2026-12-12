@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VehiclePartDefinition
   displayName: "Canh\xE3o"
   partType: 5
+  description: "Dispara proj\xE9teis pesados de alto dano (25) com cad\xEAncia moderada (2/s)."
   cost: 25
   mass: 1
   healthBonus: 20

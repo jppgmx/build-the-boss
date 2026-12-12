@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -29,6 +30,7 @@ public class WorkshopController : MonoBehaviour
     [SerializeField] private TMP_Text budgetText;
     [SerializeField] private TMP_Text selectedPartText;
     [SerializeField] private TMP_Text statusText;
+    [SerializeField] private TMP_Text partInfoText;
     [SerializeField] private GraphicRaycaster uiRaycaster;
 
     [Header("Instructions")]
@@ -278,11 +280,83 @@ public class WorkshopController : MonoBehaviour
     private void RefreshUI()
     {
         budgetText.text =
-            $"Créditos: {grid.RemainingBudget} / {grid.Budget}";
+            $"<b>Créditos:</b> {grid.RemainingBudget} / {grid.Budget}";
 
         selectedPartText.text = selectedPart != null
-            ? $"Selecionado: {selectedPart.DisplayName}"
+            ? $"<b>Selecionado:</b> {selectedPart.DisplayName}"
             : "Nenhuma peça selecionada";
+
+        RefreshPartInfo();
+    }
+
+    private void RefreshPartInfo()
+    {
+        if (partInfoText == null)
+            return;
+
+        if (selectedPart == null)
+        {
+            partInfoText.text = "Selecione uma peça no catálogo para ver seus detalhes.";
+            return;
+        }
+
+        StringBuilder sb = new StringBuilder();
+
+        string category = GetCategoryLabel(selectedPart.PartType);
+        sb.Append($"<size=26><b>{selectedPart.DisplayName}</b></size>  ");
+        sb.AppendLine($"<size=19><color=#DBEAFE>[{category}]</color></size>");
+
+        bool affordable = grid == null || selectedPart.Cost <= grid.RemainingBudget;
+        string costValue = affordable
+            ? $"{selectedPart.Cost}"
+            : $"<color=#FCA5A5>{selectedPart.Cost}</color>";
+
+        sb.AppendLine(
+            $"<b>Custo:</b> {costValue}   |   <b>Vida:</b> +{selectedPart.HealthBonus:0.#}   |   <b>Massa:</b> {selectedPart.Mass:0.#}"
+        );
+
+        if (!string.IsNullOrWhiteSpace(selectedPart.Description))
+        {
+            sb.AppendLine();
+            sb.AppendLine(selectedPart.Description);
+        }
+
+        bool hasRules =
+            selectedPart.CanRotate ||
+            selectedPart.AttachOnlyInFacingDirection ||
+            selectedPart.IsTerminalAttachment;
+
+        if (hasRules)
+        {
+            sb.AppendLine();
+
+            if (selectedPart.CanRotate)
+                sb.AppendLine("• Rotacionável (tecla R)");
+
+            if (selectedPart.AttachOnlyInFacingDirection)
+                sb.AppendLine("• Exige bloco normal na direção apontada");
+
+            if (selectedPart.IsTerminalAttachment)
+                sb.AppendLine("• Peça terminal (não sustenta outras peças)");
+        }
+
+        partInfoText.text = sb.ToString().TrimEnd();
+    }
+
+    private static string GetCategoryLabel(VehiclePartType partType)
+    {
+        return partType switch
+        {
+            VehiclePartType.Cabin => "Núcleo",
+            VehiclePartType.Structure => "Estrutura",
+            VehiclePartType.Armor => "Defesa",
+            VehiclePartType.Wheel => "Mobilidade",
+            VehiclePartType.Thruster => "Mobilidade",
+            VehiclePartType.Cannon => "Arma",
+            VehiclePartType.MachineGun => "Arma",
+            VehiclePartType.Laser => "Arma",
+            _ => "Módulo"
+        };
     }
 
     private bool IsPointerOverUI(Vector2 screenPosition)

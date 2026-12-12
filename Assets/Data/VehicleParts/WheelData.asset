@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VehiclePartDefinition
   displayName: Roda
   partType: 3
+  description: "Garante locomo\xE7\xE3o terrestre (A / D) e frenagem ao tocar o ch\xE3o ou plataformas."
   cost: 10
   mass: 1
   healthBonus: 10

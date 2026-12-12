@@ -3328,7 +3328,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7bc0116b700e01478bdad282f92cfa2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  initialMaxHealth: 500
+  initialMaxHealth: 1000
 --- !u!212 &613444943
 SpriteRenderer:
   serializedVersion: 2
@@ -3450,7 +3450,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 0.4, y: 1}
   m_EdgeRadius: 0
 --- !u!50 &613444946
 Rigidbody2D:
@@ -3493,20 +3493,47 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeroController
   target: {fileID: 1271593427}
   visual: {fileID: 613444943}
+  gunVisual: {fileID: 1570197210}
   aimPivot: {fileID: 232867718}
   muzzle: {fileID: 75012587}
   projectilePrefab: {fileID: 916577784484309589, guid: 0fdc66c2289006e419ec104c07468afc, type: 3}
-  moveSpeed: 3
-  preferredDistance: 4
+  moveSpeed: 5.5
+  preferredDistance: 5
   hoverHeight: 2.5
-  minX: -8
-  maxX: 8
-  movementDuration: 2.5
-  attackDuration: 0.8
-  recoveryDuration: 1.5
-  projectileSpeed: 9
-  projectileDamage: 10
+  minHoverHeight: 0
+  maxHoverHeight: 4.2
+  hoverBobAmplitude: 0.45
+  hoverBobFrequency: 2.2
+  minX: -12.5
+  maxX: 12.5
+  minY: -4.8
+  maxY: 5.5
+  movementDuration: 1.4
+  attackDuration: 0.55
+  recoveryDuration: 0.8
+  projectileSpeed: 13
+  projectileDamage: 12
+  burstShotCount: 3
+  burstShotInterval: 0.15
+  spreadShotCount: 3
+  spreadAngleStep: 12
   attackIndicator: {fileID: 556004087}
+  dashSpeed: 16
+  dashMaxDuration: 0.65
+  dashDamage: 24
+  dashHitRadius: 0.9
+  phase2Threshold: 0.5
+  phase3Threshold: 0.15
+  phase2SpeedMultiplier: 1.25
+  phase3SpeedMultiplier: 1.55
+  phase2CooldownMultiplier: 0.78
+  phase3CooldownMultiplier: 0.55
+  phase3ProjectileSpeedMultiplier: 1.2
+  phase3BurstShotCount: 5
+  phase3SpreadShotCount: 5
+  phase3SpreadAngleStep: 10
+  phase3DashSpeedMultiplier: 1.25
+  phase3DashDamage: 30
 --- !u!1 &689797677
 GameObject:
   m_ObjectHideFlags: 0

@@ -15,6 +15,12 @@ public class VehicleLocomotion : MonoBehaviour
     [SerializeField, Min(0f)] private float maxWheelSpeed = 6f;
     [SerializeField, Min(0.01f)] private float accelerationResponseTime = 0.2f;
 
+    private AudioSource audioSource;
+    [SerializeField]
+    private AudioClip audioClip;
+    private float timeToAudio = 0.3f;
+    private float audioCooldown;
+
     [Header("Braking")]
     [SerializeField, Min(0f)]
     private float brakeForcePerWheel = 35f;
@@ -34,6 +40,7 @@ public class VehicleLocomotion : MonoBehaviour
 
     private void Awake()
     {
+        audioSource = GetComponent<AudioSource>();
         body = GetComponent<Rigidbody2D>();
     }
 
@@ -184,12 +191,23 @@ public class VehicleLocomotion : MonoBehaviour
     private void ApplyThrusterForces()
     {
         if (!thrustInput)
+        {
+            if (audioSource.isPlaying)
+                audioSource.Stop();
+
             return;
+        }
 
         foreach (ThrusterModule thruster in thrusters)
         {
             if (thruster == null)
                 continue;
+            
+            if (Time.time > audioCooldown)
+            {
+                audioCooldown = Time.time + timeToAudio;
+                audioSource.PlayOneShot(audioClip, 1);
+            }
 
             Vector2 force =
                 thruster.Direction * thruster.ThrustForce;

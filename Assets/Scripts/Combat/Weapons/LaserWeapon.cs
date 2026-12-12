@@ -5,6 +5,7 @@ public class LaserWeapon : WeaponBase
 {
     [Header("Visual")]
     [SerializeField] private LineRenderer beam;
+    [SerializeField] private ParticleSystem endEffect;
 
     [Header("Laser")]
     [SerializeField, Min(0.1f)]
@@ -19,6 +20,17 @@ public class LaserWeapon : WeaponBase
 
     private void Awake()
     {
+        if (endEffect == null)
+            endEffect = GetComponentInChildren<ParticleSystem>();
+
+        if (endEffect != null)
+        {
+            endEffect.Stop(
+                true,
+                ParticleSystemStopBehavior.StopEmittingAndClear
+            );
+        }
+
         if (beam == null)
             return;
 
@@ -104,6 +116,12 @@ public class LaserWeapon : WeaponBase
             }
         }
 
+        Vector3 endWorldPosition = new Vector3(
+            endPoint.x,
+            endPoint.y,
+            muzzle.position.z
+        );
+
         // Atualiza a representação visual.
         beam.enabled = true;
 
@@ -116,14 +134,15 @@ public class LaserWeapon : WeaponBase
             )
         );
 
-        beam.SetPosition(
-            1,
-            new Vector3(
-                endPoint.x,
-                endPoint.y,
-                muzzle.position.z
-            )
-        );
+        beam.SetPosition(1, endWorldPosition);
+
+        if (endEffect != null)
+        {
+            endEffect.transform.position = endWorldPosition;
+
+            if (!endEffect.isEmitting)
+                endEffect.Play();
+        }
     }
 
 
@@ -131,6 +150,14 @@ public class LaserWeapon : WeaponBase
     {
         if (beam != null)
             beam.enabled = false;
+
+        if (endEffect != null && endEffect.isEmitting)
+        {
+            endEffect.Stop(
+                true,
+                ParticleSystemStopBehavior.StopEmitting
+            );
+        }
     }
 
     private void OnDisable()

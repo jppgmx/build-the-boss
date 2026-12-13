@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VehiclePartDefinition
   displayName: Cabine
   partType: 0
+  description: "N\xFAcleo obrigat\xF3rio e fixo da m\xE1quina. Todas as demais pe\xE7as precisam estar conectadas a ela."
   cost: 0
   mass: 2
   healthBonus: 100

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VehiclePartDefinition
   displayName: Bloco estrutural
   partType: 1
+  description: "Base leve e econ\xF4mica para expandir a estrutura e apoiar outros m\xF3dulos."
   cost: 5
   mass: 1
   healthBonus: 15

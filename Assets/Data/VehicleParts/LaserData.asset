@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VehiclePartDefinition
   displayName: Laser
   partType: 7
+  description: "Feixe cont\xEDnuo instant\xE2neo (20/s) com alcance limitado (10)."
   cost: 30
   mass: 1
   healthBonus: 25

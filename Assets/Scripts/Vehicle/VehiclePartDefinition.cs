@@ -8,6 +8,7 @@ public class VehiclePartDefinition : ScriptableObject
 {
     [SerializeField] private string displayName;
     [SerializeField] private VehiclePartType partType;
+    [SerializeField, TextArea(2, 4)] private string description;
 
     [Header("Attributes")]
     [SerializeField, Min(0)] private int cost;
@@ -19,6 +20,7 @@ public class VehiclePartDefinition : ScriptableObject
 
     public string DisplayName => displayName;
     public VehiclePartType PartType => partType;
+    public string Description => description;
     public int Cost => cost;
     public float Mass => mass;
     public float HealthBonus => healthBonus;

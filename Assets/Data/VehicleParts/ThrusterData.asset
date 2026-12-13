@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VehiclePartDefinition
   displayName: Propulsor
   partType: 4
+  description: "Aplica empuxo na dire\xE7\xE3o apontada ao segurar Espa\xE7o, permitindo impulso e voo."
   cost: 20
   mass: 1
   healthBonus: 10

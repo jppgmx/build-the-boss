@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VehiclePartDefinition
   displayName: Blindagem
   partType: 2
+  description: "Refor\xE7o resistente que aumenta bastante a vida m\xE1xima da m\xE1quina."
   cost: 10
   mass: 1
   healthBonus: 30

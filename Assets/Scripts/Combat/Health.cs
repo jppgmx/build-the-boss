@@ -17,8 +17,12 @@ public class Health : MonoBehaviour, IDamageable
     public event Action<Health, float> Damaged;
     public event Action<Health> Died;
 
+    [SerializeField] AudioSource audioSource;
+    [SerializeField] AudioClip audioClip;
+
     private void Awake()
     {
+        audioSource = GetComponent<AudioSource>();
         SetMaxHealth(initialMaxHealth);
     }
 
@@ -35,6 +39,9 @@ public class Health : MonoBehaviour, IDamageable
     {
         if (amount <= 0f || IsDead)
             return;
+        
+        if (audioSource != null && audioClip != null)
+            audioSource.PlayOneShot(audioClip, 1);
 
         float previousHealth = CurrentHealth;
 

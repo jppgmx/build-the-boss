@@ -61,6 +61,8 @@ public class LaserWeapon : WeaponBase
             return;
         }
 
+        audioSource.PlayOneShot(audioClip, 1);
+
         Vector2 origin = muzzle.position;
         Vector2 direction = ((Vector2)muzzle.right).normalized;
 

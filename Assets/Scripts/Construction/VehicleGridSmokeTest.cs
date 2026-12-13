@@ -29,7 +29,7 @@ public class VehicleGridSmokeTest : MonoBehaviour
         TestConnectivity(grid);
     }
 
-    private void TestConnectivity(VehicleGrid grid)
+    private static void TestConnectivity(VehicleGrid grid)
     {
         if (grid.TryValidateConnectivity(out var error))
         {
@@ -55,7 +55,7 @@ public class VehicleGridSmokeTest : MonoBehaviour
         }
     }
 
-    private void TestRemove(
+    private static void TestRemove(
         VehicleGrid grid,
         Vector2Int position)
     {

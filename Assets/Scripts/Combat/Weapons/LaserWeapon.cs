@@ -61,7 +61,12 @@ public class LaserWeapon : WeaponBase
             return;
         }
 
-        audioSource.PlayOneShot(audioClip, 1);
+        if (audioSource != null && audioClip != null && !audioSource.isPlaying)
+        {
+            audioSource.clip = audioClip;
+            audioSource.loop = true;
+            audioSource.Play();
+        }
 
         Vector2 origin = muzzle.position;
         Vector2 direction = ((Vector2)muzzle.right).normalized;
@@ -160,6 +165,9 @@ public class LaserWeapon : WeaponBase
                 ParticleSystemStopBehavior.StopEmitting
             );
         }
+
+        if (audioSource != null && audioSource.isPlaying)
+            audioSource.Stop();
     }
 
     private void OnDisable()

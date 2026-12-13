@@ -17,12 +17,18 @@ public class Health : MonoBehaviour, IDamageable
     public event Action<Health, float> Damaged;
     public event Action<Health> Died;
 
-    [SerializeField] AudioSource audioSource;
-    [SerializeField] AudioClip audioClip;
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip audioClip;
+    [SerializeField, Min(0f)] private float minHitSoundInterval = 0.08f;
+
+    private float lastHitSoundTime = float.NegativeInfinity;
 
     private void Awake()
     {
-        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+            TryGetComponent(out audioSource);
+
         SetMaxHealth(initialMaxHealth);
     }
 
@@ -39,9 +45,6 @@ public class Health : MonoBehaviour, IDamageable
     {
         if (amount <= 0f || IsDead)
             return;
-        
-        if (audioSource != null && audioClip != null)
-            audioSource.PlayOneShot(audioClip, 1);
 
         float previousHealth = CurrentHealth;
 
@@ -54,6 +57,14 @@ public class Health : MonoBehaviour, IDamageable
 
         if (actualDamage <= 0f)
             return;
+
+        if (audioSource != null &&
+            audioClip != null &&
+            Time.time - lastHitSoundTime >= minHitSoundInterval)
+        {
+            lastHitSoundTime = Time.time;
+            audioSource.PlayOneShot(audioClip, 1f);
+        }
 
         // Evento específico de dano.
         Damaged?.Invoke(this, actualDamage);

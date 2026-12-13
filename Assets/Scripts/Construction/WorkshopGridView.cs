@@ -154,11 +154,10 @@ public class WorkshopGridView : MonoBehaviour
     {
         previewRenderer.gameObject.SetActive(true);
 
-        previewRenderer.transform.localPosition =
-            CellToLocal(grid, position);
-
-        previewRenderer.transform.localRotation =
-            Quaternion.Euler(0f, 0f, rotation * 90f);
+        previewRenderer.transform.SetLocalPositionAndRotation(
+            CellToLocal(grid, position),
+            Quaternion.Euler(0f, 0f, rotation * 90f)
+        );
 
         previewRenderer.color = valid
             ? new Color(0.2f, 1f, 0.3f, 0.45f)
@@ -184,7 +183,7 @@ public class WorkshopGridView : MonoBehaviour
         return null;
     }
 
-    private void ClearChildren(Transform root)
+    private static void ClearChildren(Transform root)
     {
         foreach (Transform child in root)
         {

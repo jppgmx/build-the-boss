@@ -14,7 +14,7 @@ public class VehicleMovement : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
-        currentLocomotion = GetComponent<VehicleLocomotion>();
+        TryGetComponent(out currentLocomotion);
 
         if (currentLocomotion != null)
             Debug.LogWarning(
@@ -25,17 +25,19 @@ public class VehicleMovement : MonoBehaviour
 
     private void OnEnable()
     {
-        moveAction?.action?.Enable();
+        if (moveAction != null && moveAction.action != null)
+            moveAction.action.Enable();
     }
 
     private void OnDisable()
     {
-        moveAction?.action?.Disable();
+        if (moveAction != null && moveAction.action != null)
+            moveAction.action.Disable();
     }
 
     private void Update()
     {
-        horizontalInput = moveAction?.action != null
+        horizontalInput = moveAction != null && moveAction.action != null
             ? moveAction.action.ReadValue<float>()
             : 0f;
     }

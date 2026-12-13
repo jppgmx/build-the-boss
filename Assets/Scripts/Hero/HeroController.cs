@@ -607,7 +607,8 @@ public class HeroController : MonoBehaviour
 
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
 
-        audioSource.PlayOneShot(audioClip, 1);
+        if (audioSource != null && audioClip != null)
+            audioSource.PlayOneShot(audioClip, 1f);
 
         HeroEnergyProjectile projectile = Instantiate(
             projectilePrefab,

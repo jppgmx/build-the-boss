@@ -15,11 +15,12 @@ public class VehicleLocomotion : MonoBehaviour
     [SerializeField, Min(0f)] private float maxWheelSpeed = 6f;
     [SerializeField, Min(0.01f)] private float accelerationResponseTime = 0.2f;
 
-    private AudioSource audioSource;
-    [SerializeField]
-    private AudioClip audioClip;
-    private float timeToAudio = 0.3f;
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip audioClip;
+    [SerializeField, Min(0.05f)] private float timeToAudio = 0.3f;
     private float audioCooldown;
+    private bool thrusterAudioActive;
 
     [Header("Braking")]
     [SerializeField, Min(0f)]
@@ -40,7 +41,9 @@ public class VehicleLocomotion : MonoBehaviour
 
     private void Awake()
     {
-        TryGetComponent(out audioSource);
+        if (audioSource == null)
+            TryGetComponent(out audioSource);
+
         body = GetComponent<Rigidbody2D>();
     }
 
@@ -235,12 +238,18 @@ public class VehicleLocomotion : MonoBehaviour
             Time.time > audioCooldown)
         {
             audioCooldown = Time.time + timeToAudio;
+            thrusterAudioActive = true;
             audioSource.PlayOneShot(audioClip, 1f);
         }
     }
 
     private void StopThrusterAudio()
     {
+        if (!thrusterAudioActive)
+            return;
+
+        thrusterAudioActive = false;
+
         if (audioSource != null && audioSource.isPlaying)
             audioSource.Stop();
     }

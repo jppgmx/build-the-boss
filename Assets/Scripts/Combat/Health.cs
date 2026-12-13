@@ -20,7 +20,7 @@ public class Health : MonoBehaviour, IDamageable
     [Header("Audio")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip audioClip;
-    [SerializeField, Min(0f)] private float minHitSoundInterval = 0.15f;
+    [SerializeField, Min(0f)] private float minHitSoundInterval = 0.08f;
 
     private float lastHitSoundTime = float.NegativeInfinity;
 

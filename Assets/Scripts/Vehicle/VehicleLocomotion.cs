@@ -40,7 +40,7 @@ public class VehicleLocomotion : MonoBehaviour
 
     private void Awake()
     {
-        audioSource = GetComponent<AudioSource>();
+        TryGetComponent(out audioSource);
         body = GetComponent<Rigidbody2D>();
     }
 
@@ -58,24 +58,33 @@ public class VehicleLocomotion : MonoBehaviour
 
     private void OnEnable()
     {
-        moveAction?.action?.Enable();
-        thrustAction?.action?.Enable();
+        if (moveAction != null && moveAction.action != null)
+            moveAction.action.Enable();
+
+        if (thrustAction != null && thrustAction.action != null)
+            thrustAction.action.Enable();
     }
 
     private void OnDisable()
     {
-        moveAction?.action?.Disable();
-        thrustAction?.action?.Disable();
+        if (moveAction != null && moveAction.action != null)
+            moveAction.action.Disable();
+
+        if (thrustAction != null && thrustAction.action != null)
+            thrustAction.action.Disable();
+
         UpdateThrusterVisuals(false);
+        StopThrusterAudio();
     }
 
     private void Update()
     {
-        moveInput = moveAction?.action != null
+        moveInput = moveAction != null && moveAction.action != null
             ? moveAction.action.ReadValue<float>()
             : 0f;
 
-        thrustInput = thrustAction?.action != null &&
+        thrustInput = thrustAction != null &&
+            thrustAction.action != null &&
             thrustAction.action.IsPressed();
 
         UpdateWheelVisuals();
@@ -192,22 +201,18 @@ public class VehicleLocomotion : MonoBehaviour
     {
         if (!thrustInput)
         {
-            if (audioSource.isPlaying)
-                audioSource.Stop();
-
+            StopThrusterAudio();
             return;
         }
+
+        bool hasActiveThruster = false;
 
         foreach (ThrusterModule thruster in thrusters)
         {
             if (thruster == null)
                 continue;
-            
-            if (Time.time > audioCooldown)
-            {
-                audioCooldown = Time.time + timeToAudio;
-                audioSource.PlayOneShot(audioClip, 1);
-            }
+
+            hasActiveThruster = true;
 
             Vector2 force =
                 thruster.Direction * thruster.ThrustForce;
@@ -218,5 +223,25 @@ public class VehicleLocomotion : MonoBehaviour
                 ForceMode2D.Force
             );
         }
+
+        if (!hasActiveThruster)
+        {
+            StopThrusterAudio();
+            return;
+        }
+
+        if (audioSource != null &&
+            audioClip != null &&
+            Time.time > audioCooldown)
+        {
+            audioCooldown = Time.time + timeToAudio;
+            audioSource.PlayOneShot(audioClip, 1f);
+        }
+    }
+
+    private void StopThrusterAudio()
+    {
+        if (audioSource != null && audioSource.isPlaying)
+            audioSource.Stop();
     }
 }

@@ -98,16 +98,17 @@ public class ArenaVehicleBuilder : MonoBehaviour
             Vector2Int offset =
                 module.position - grid.CabinPosition;
 
-            instance.transform.localPosition = new Vector3(
-                offset.x * cellSize,
-                offset.y * cellSize,
-                0f
-            );
-
-            instance.transform.localRotation = Quaternion.Euler(
-                0f,
-                0f,
-                grid.GetRotationSteps(module.position) * 90f
+            instance.transform.SetLocalPositionAndRotation(
+                new Vector3(
+                    offset.x * cellSize,
+                    offset.y * cellSize,
+                    0f
+                ),
+                Quaternion.Euler(
+                    0f,
+                    0f,
+                    grid.GetRotationSteps(module.position) * 90f
+                )
             );
         }
 

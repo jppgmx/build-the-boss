@@ -179,13 +179,15 @@ public class ArenaMatchController : MonoBehaviour
     [ContextMenu("Teste: causar dano ao herói")]
     private void TestDamageHero()
     {
-        heroHealth?.TakeDamage(25f);
+        if (heroHealth != null)
+            heroHealth.TakeDamage(25f);
     }
 
     [ContextMenu("Teste: causar dano ao jogador")]
     private void TestDamagePlayer()
     {
-        playerHealth?.TakeDamage(25f);
+        if (playerHealth != null)
+            playerHealth.TakeDamage(25f);
     }
 #endif
 }

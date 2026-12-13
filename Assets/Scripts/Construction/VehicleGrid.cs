@@ -66,8 +66,14 @@ public class VehicleGrid
         int budget,
         VehiclePartDefinition cabin)
     {
-        if (width <= 0 || height <= 0 || budget < 0)
-            throw new ArgumentOutOfRangeException();
+        if (width <= 0)
+            throw new ArgumentOutOfRangeException(nameof(width), "A largura da grade deve ser positiva.");
+
+        if (height <= 0)
+            throw new ArgumentOutOfRangeException(nameof(height), "A altura da grade deve ser positiva.");
+
+        if (budget < 0)
+            throw new ArgumentOutOfRangeException(nameof(budget), "O orçamento não pode ser negativo.");
 
         if (cabin == null ||
             cabin.PartType != VehiclePartType.Cabin ||
@@ -321,7 +327,7 @@ public class VehicleGrid
         return true;
     }
 
-    private bool HasVisitedNeighbor(
+    private static bool HasVisitedNeighbor(
         Vector2Int position,
         HashSet<Vector2Int> visited)
     {

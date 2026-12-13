@@ -21,15 +21,22 @@ public class VehicleWeaponController : MonoBehaviour
 
     private void OnEnable()
     {
-        aimAction?.action?.Enable();
-        fireAction?.action?.Enable();
+        if (aimAction != null && aimAction.action != null)
+            aimAction.action.Enable();
+
+        if (fireAction != null && fireAction.action != null)
+            fireAction.action.Enable();
     }
 
     private void OnDisable()
     {
         StopAllLasers();
-        aimAction?.action?.Disable();
-        fireAction?.action?.Disable();
+
+        if (aimAction != null && aimAction.action != null)
+            aimAction.action.Disable();
+
+        if (fireAction != null && fireAction.action != null)
+            fireAction.action.Disable();
     }
 
     private void Start()
@@ -47,8 +54,10 @@ public class VehicleWeaponController : MonoBehaviour
             playerHealth == null ||
             playerHealth.IsDead ||
             battleCamera == null ||
-            aimAction?.action == null ||
-            fireAction?.action == null ||
+            aimAction == null ||
+            aimAction.action == null ||
+            fireAction == null ||
+            fireAction.action == null ||
             weapons == null)
         {
             StopAllLasers();

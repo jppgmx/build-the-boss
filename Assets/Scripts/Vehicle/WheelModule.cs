@@ -38,7 +38,7 @@ public class WheelModule : MonoBehaviour
     {
         if (contactCollider == null)
         {
-            contactCollider = GetComponent<Collider2D>();
+            TryGetComponent(out contactCollider);
         }
 
         if (wheelVisual == null)

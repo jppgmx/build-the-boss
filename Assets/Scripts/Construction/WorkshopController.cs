@@ -53,10 +53,10 @@ public class WorkshopController : MonoBehaviour
 
     private void OnEnable()
     {
-        if (pointAction?.action == null ||
-            placeAction?.action == null ||
-            removeAction?.action == null ||
-            rotateAction?.action == null)
+        if (pointAction == null || pointAction.action == null ||
+            placeAction == null || placeAction.action == null ||
+            removeAction == null || removeAction.action == null ||
+            rotateAction == null || rotateAction.action == null)
         {
             Debug.LogError(
                 "WorkshopController: configure todas as Input Actions.",
@@ -74,10 +74,17 @@ public class WorkshopController : MonoBehaviour
 
     private void OnDisable()
     {
-        pointAction?.action?.Disable();
-        placeAction?.action?.Disable();
-        removeAction?.action?.Disable();
-        rotateAction?.action?.Disable();
+        if (pointAction != null && pointAction.action != null)
+            pointAction.action.Disable();
+
+        if (placeAction != null && placeAction.action != null)
+            placeAction.action.Disable();
+
+        if (removeAction != null && removeAction.action != null)
+            removeAction.action.Disable();
+
+        if (rotateAction != null && rotateAction.action != null)
+            rotateAction.action.Disable();
     }
 
     private void Start()
@@ -238,8 +245,7 @@ public class WorkshopController : MonoBehaviour
 
         selectedRotation = (selectedRotation + 1) % 4;
 
-        statusText.text =
-            $"Rotação: {selectedRotation * 90}°";
+        statusText.SetText("Rotação: {0}°", selectedRotation * 90);
     }
 
     private void PlacePart(Vector2Int position)
@@ -279,8 +285,11 @@ public class WorkshopController : MonoBehaviour
 
     private void RefreshUI()
     {
-        budgetText.text =
-            $"<b>Créditos:</b> {grid.RemainingBudget} / {grid.Budget}";
+        budgetText.SetText(
+            "<b>Créditos:</b> {0} / {1}",
+            grid.RemainingBudget,
+            grid.Budget
+        );
 
         selectedPartText.text = selectedPart != null
             ? $"<b>Selecionado:</b> {selectedPart.DisplayName}"

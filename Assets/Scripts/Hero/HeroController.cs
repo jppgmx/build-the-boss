@@ -93,6 +93,9 @@ public class HeroController : MonoBehaviour
     private bool dashHitApplied;
     private Vector2 lockedAimDirection = Vector2.left;
 
+    [SerializeField] AudioSource audioSource;
+    [SerializeField] AudioClip audioClip;
+
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
@@ -603,6 +606,8 @@ public class HeroController : MonoBehaviour
             return;
 
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+
+        audioSource.PlayOneShot(audioClip, 1);
 
         HeroEnergyProjectile projectile = Instantiate(
             projectilePrefab,
